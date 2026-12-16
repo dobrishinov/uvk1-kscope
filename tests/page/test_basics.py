@@ -117,6 +117,15 @@ async def connect_range_channels_and_first_layout(b):
     await pg.click('#step button[data-v="1250"]')
     await settled(pg)
     info = await pg.inner_text('#stepInfo')
+    await pg.click('#step button[data-v="833"]')
+    await settled(pg)
+    check(
+        'Step: the 8.33 kHz airband step is offered for the sweep and for tuning',
+        '1201 points' in await pg.inner_text('#stepInfo') and await pg.locator('#tuneStep button[data-v="833"]').count() == 1,
+        await pg.inner_text('#stepInfo'),
+    )
+    await pg.click('#step button[data-v="1250"]')
+    await settled(pg)
     await pg.fill('#from', '18')
     await pg.fill('#to', '630')
     await settled(pg)
