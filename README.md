@@ -24,6 +24,7 @@ KScope puts a Quansheng **UV-K1 / UV-K5 V3** with the [F4HWN firmware](https://g
 - The radio's sound over the same USB cable, with no audio cable: on the radio's speaker or on the computer, volume, squelch, recording to WAV, up to 38.4 kHz, also straight from the receiver (RAW)
 - Two waterfalls: the band (RF), and the sound's own spectrum and waterfall (Audio)
 - Two receivers at once: broadcast FM on the radio's FM chip, in wide FM, while the main receiver sweeps
+- The radio's battery on the page, in per cent and volts, with a warning when it is low (the firmware gives none while an app runs)
 - An activity list of what was heard - when, where, how strong, how long - exported as CSV
 - Set-ups with a name, skipped frequencies, marked channels; receiver mode, filter and gain; the sub-tone of what it listens to
 - A page that installs like an app and works with no internet; it sends nothing anywhere and loads nothing from elsewhere, not even a font
@@ -47,10 +48,17 @@ The pictures are from a real UV-K1.
 ## Requirements
 
 - A Quansheng UV-K1 or UV-K5 V3 with F4HWN v7 (app API level 4)
-- An ordinary **USB-C to USB-A** cable that carries data (as for a phone): USB-C into the radio, USB-A into the computer. **Not** the Kenwood programming cable with two round pins (K1) for the side jack: KScope talks to the radio only over its USB-C port. A USB-C to USB-C cable does not work: on a computer or a phone with USB-C only, use a USB-C to USB-A adapter (OTG) in front of the cable
+- **Experimental for now:** F4HWN v8 on these radios, and the UV-K10 Pro with [its own F4HWN v8](https://github.com/armel/uv-k10pro-firmware-custom). Install the same `KScope-PC.app` with UV Studio. If something does not work, [tell](https://github.com/dobrishinov/uvk1-kscope/issues) which radio and which firmware
+- A USB cable that carries data: see [The cable](#the-cable)
 - Chrome or Edge (Web Serial); on Android, Chrome 148 or newer
 
-![An ordinary USB-C to USB-A data cable, not the Kenwood two-pin programming cable](docs/images/usb-cable-a.svg)
+## The cable
+
+- An ordinary **USB-C to USB-A** cable that carries data (as for a phone): USB-C into the radio, USB-A into the computer. A cable that only charges shows no port. On a computer with USB-C only, use a USB-C to USB-A adapter (OTG) in front of the cable
+- To try, if you like: **USB-C to USB-C**. It has worked on computers; the radio does not charge over it, and the noise that the ordinary cable brings in on its 5 V line is not there. On a phone it may not work
+- **Not** the Kenwood programming cable with two round pins for the side jack
+
+![An ordinary USB-C to USB-A data cable, or USB-C to USB-C to try, not the Kenwood two-pin programming cable](docs/images/usb-cables.svg)
 
 ## Install
 

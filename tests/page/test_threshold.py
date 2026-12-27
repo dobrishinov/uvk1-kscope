@@ -313,10 +313,10 @@ async def a_radio_that_reads_low_in_a_sweep(b):
         """)
     r = oa[0]
     check(
-        'a radio with KScope 0.2.1: "update it to 1.0.1" (the app the page carries), Start greyed; 1.0.0 and 1.3.2 (the same first number): fine; 2.0.0 (for a newer page):'
+        'a radio with KScope 0.2.1: "update it to 1.0.2" (the app the page carries), Start greyed; 1.0.0 and 1.3.2 (the same first number): fine; 2.0.0 (for a newer page):'
         ' "newer than this page", Start greyed; versions compared as numbers, part by part',
         r[0][:3] == [True, False, False]
-        and 'update it to 1.0.1' in r[0][3]
+        and 'update it to 1.0.2' in r[0][3]
         and r[0][4] is True
         and r[1][:3] == [False, False, True]
         and r[2][:3] == [False, False, True]

@@ -22,8 +22,9 @@ void tyT(uint16_t t, uint8_t x, uint8_t y) { char b[40]; ty(tget(t, b), x, y); }
 void status(uint16_t midT)                         /* KSCOPE, the word in the middle, the battery */
 {
     char b[40];
-    A->status_clear(); cap(tget(T_KSCOPE, b), 3, 0, true);
-    if (midT) { tget(midT, b); cap(b, (uint8_t)(64u - len(b) * 2u - 1u), 0, true); }
+    A->status_clear(); const uint8_t x = cap(tget(T_KSCOPE, b), 3, 0, true);
+    A->print_tiny(tget(T_VER, b), x, 1, true, true);   /* the version after the name, with no bubble (1.0.2, issue #9) */
+    if (midT) {   /* 3 to the right of the middle: between the version and the battery */ tget(midT, b); cap(b, (uint8_t)(66u - len(b) * 2u), 0, true); }
     A->draw_battery(); A->blit_page(0);
 }
 void dots(uint8_t y) { for (uint8_t x = 0; x < 128; x += 2) A->draw_line(A->fb, x, y, x, y, true); }

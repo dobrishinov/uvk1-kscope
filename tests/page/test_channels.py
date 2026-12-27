@@ -267,8 +267,8 @@ async def level_over_the_noise_and_two_on_a_frequency(b):
         f'grey bar {eg}, orange bar {eo}',
     )
     check(
-        'the card under the pointer: the frequency, the channel\'s name in bold, then the level',
-        tip.startswith('<b>433.000 MHz</b> · <b>HOME</b> · -1') and ' dBm' in tip,
+        'the card under the pointer: the frequency, the channel\'s name in bold, its number (1.0.2), then the level',
+        tip.startswith('<b>433.000 MHz</b> · <b>HOME</b> · <b style="color:var(--amber)">Ch 11</b> · -1') and ' dBm' in tip,
         tip[:70],
     )
     await m.mouse.click(cx(kb), bx['y'] + 300)
@@ -390,7 +390,7 @@ async def by_number_the_icon_and_f4hwn_trace(b):
         "(() => { const s = document.querySelector('.logo svg.lg'); return [!!s, s && getComputedStyle(s).stroke, s &&"
         " Math.round(s.getBoundingClientRect().width), document.querySelector('.logo').textContent.trim()]; })()"
     )
-    check('the page icon\'s line stands before the name in the top bar, in the name\'s orange', lg == [True, 'rgb(240, 160, 48)', 30, 'KScope'], f'{lg}')
+    check('the page icon\'s line stands before the name in the top bar, in the name\'s orange', lg == [True, 'rgb(240, 160, 48)', 26, 'KScope' + await m.evaluate('PAGE')], f'{lg}')
     await m.click('#demoBtn')
     await linked(m)
     await m.click('#mode button[data-mode=channels]')

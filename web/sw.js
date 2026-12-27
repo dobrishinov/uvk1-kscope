@@ -3,7 +3,7 @@
 // or when the network has not answered in 3 s (a Wi-Fi with no internet behind it, a weak signal: the page would wait for the browser to
 // give up). After such a wait the next 20 s take what was kept at once; the network's answer, if it comes, is still kept for the next time.
 // VERSION is the page's (PAGE in core.js); FILES is every file the page loads (tests/page/test_install.py holds both to that).
-const VERSION = '1.0.1';
+const VERSION = '1.0.2';
 const CACHE = 'kscope-' + VERSION;
 const FILES = [
   './',
@@ -12,6 +12,7 @@ const FILES = [
   'protocol.js',
   'demo.js',
   'usbaudio.js',
+  'battery.js',
   'guide.js',
   'guide-text.js',
   'core.js',

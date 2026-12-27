@@ -2,7 +2,7 @@
 
 ## What it is
 
-A scanner for the Quansheng UV-K1 (also UV-K5 V3) on the F4HWN firmware, v7.0.0, app API level 4.
+A scanner for the Quansheng UV-K1 (also UV-K5 V3) on the F4HWN firmware, v7.0.0, app API level 4. F4HWN v8 and the UV-K10 Pro: experimental (said on the page's "Connect your radio", in the README, the manuals and the guide).
 
 - A small **app on the radio** (KScope-PC since 0.2.0) steps the receiver (BK4819) over a range or a list of memory channels, reads
   the level at each point and sends the levels over the USB-C serial port. It stops on a signal over the

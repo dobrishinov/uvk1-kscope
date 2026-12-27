@@ -18,6 +18,7 @@ function dmaModel(r, sample) {
   let busy = false;                                    // the model reads CNDTR itself: not through this hook again
   const catchUp = () => {                              // the samples due by now into the ring (the chip writes each when it is due)
     const period = (m.r32(REG.T_ARR) + 1) / 48000;
+    if (st.stand === st.starts) { st.next = Math.max(st.next, r.T + 0.026); return; }   // a sampler that stands (the test's wish), till the next start
     while (st.next <= r.T) {
       const v = Math.max(0, Math.min(4095, sample(st.next)));
       m.write(st.base + 2 * st.pos, Uint8Array.from([v & 255, v >> 8]));
@@ -34,6 +35,9 @@ function dmaModel(r, sample) {
     catchUp();
     m.w32(REG.CNDTR, st.n - st.pos);
   }]);
+  // 1.0.2: the timer's count (where a sample is under way), for the battery's inserted reading
+  m.readHooks.push([0x40000424, 0x40000427, () => { const per = (m.r32(REG.T_ARR) + 1) / 48000; if (st.on) m.w32(0x40000424, Math.floor(phase(per) * 48000)); }]);
+  const phase = st.phase = (per) => (((r.T - (st.next - per)) % per) + per) % per;
   return st;
 }
 
@@ -76,7 +80,7 @@ function tone(samples, rate) {
 
 {
   const t = start();
-  check('the app says 1.0.1 (its byte: 101)', t.states.length && t.states[0].version === '1.0.1', t.states.length ? t.states[0].version : 'no state');
+  check('the app says 1.0.2 (its byte: 102)', t.states.length && t.states[0].version === '1.0.2', t.states.length ? t.states[0].version : 'no state');
   t.send(listen(43350000)); t.wait(400);
   check('listening, and no sound frames before the page asks for them', t.states.at(-1).mode === 'listen' && t.audio.length === 0, `${t.states.at(-1).mode}, ${t.audio.length} audio frames`);
   for (const [rate, hz] of [[0, 9600], [1, 19200], [2, 38400]]) {
@@ -109,6 +113,15 @@ const fmStation = (f01) => P.cmd.fm(f01);
   const conn = same(t.r.lcd, pic('conn.bin'));
   const t2 = start.call(null, { quiet: true }), wait = same(t2.r.lcd, pic('wait.bin'));
   check('the waiting and the connected screens, drawn by code, are the pictures they replaced, pixel for pixel', conn === 0 && wait === 0, `bytes that differ: connected ${conn}, waiting ${wait}`);
+}
+
+{ // 1.0.2 (#9): the version after the name on the top line, with no bubble; the word in the middle touches neither it nor the battery, also at 100 %
+  const t = start(), ver = /APP_VER="([0-9.]+)"/.exec(fs.readFileSync(path.join(__dirname, '..', 'app', 'build.sh'), 'utf8'))[1];
+  t.r.setBattery(8.4); t.send(P.cmd.range(43000000, 2500, 128, 0)); t.wait(700); t.send(P.cmd.pause()); t.alive(); t.wait(700);
+  const l = t.r.lcd, ink = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => l[a + i]).filter((v) => v).length;
+  check('1.0.2: the top line: KSCOPE, the version, PAUSED and 100 % beside each other, a gap between each two',
+    ink(31, 49) >= 9 && ink(50, 51) === 0 && ink(52, 78) === 27 && ink(79, 83) === 0 && ink(84, 127) > 20 && !!fs.readFileSync(path.join(__dirname, '..', 'app', 'KScope-PC.app')).includes(ver + '\0'),
+    `the version ${ink(31, 49)} columns, gaps ${ink(50, 51)} ${ink(79, 83)}, the word ${ink(52, 78)}`);
 }
 
 { // listening to another frequency, then no longer: the stream stops and comes back by itself; the sample count goes on
@@ -198,6 +211,19 @@ const fmStation = (f01) => P.cmd.fm(f01);
     radio.open === Infinity && radio.spk && never.open === Infinity && never.spk && !radio.n && !never.n && radio.fm && never.fm,
     `Radio: ${radio.spk ? 'open' : 'closed'}; never told: ${never.spk ? 'open' : 'closed'}`);
 }
+{ // 1.0.2: from the main receiver to the FM chip. The chip was heard while it still tuned (a hiss for a moment: the owner's radio)
+  const t = start(), log = [], stub = t.r.onStub.bind(t.r);
+  t.r.onStub = (name) => { const v = stub(name); if (name === 'fm_enter' || name === 'fm_mute') log.push([name, t.r.T, t.r.fm.mute]); return v; };
+  t.send(P.cmd.range(8750000, 10000, 206, 1)); t.wait(300);
+  t.send(listen(9940000)); t.wait(400); t.send(P.cmd.audio(2, false, false, true)); t.alive(); t.wait(500);
+  const main = t.audio.length, times = [], push = t.audio.push.bind(t.audio);
+  t.audio.push = (...x) => { times.push(t.r.T); return push(...x); };
+  t.send(fmStation(994)); t.wait(700);
+  const on = log.find((e) => e[0] === 'fm_enter'), mutes = log.filter((e) => e[0] === 'fm_mute'), after = on ? times.filter((x) => x > on[1]) : [];
+  check('from the main receiver to the FM chip with the sound on the computer: the chip is muted at once, and its first sound is sent 200 ms after it was turned on',
+    main > 10 && on && mutes.length === 2 && mutes[0][2] && mutes[0][1] - on[1] < 2 && !mutes[1][2] && mutes[1][1] - on[1] >= 195 && after.length > 100 && after[0] >= mutes[1][1] && after[0] - on[1] < 300 && !t.r.error,
+    on ? `muted after ${mutes[0] && (mutes[0][1] - on[1]).toFixed(1)} ms, let through after ${mutes[1] && (mutes[1][1] - on[1]).toFixed(0)}, the first frame after ${after[0] && (after[0] - on[1]).toFixed(0)}` : 'no fm_enter');
+}
 { // 0.2.0: while the FM receiver plays, M turns it off first: the keys' row says FM OFF then, not PAUSE or RESUME
   const t = start(), row = () => lcdText(t.r).split('\n').slice(40).join('\n');   // the screen from y = 48: the keys' row
   const menu = () => { t.r.key = KEYS.MENU; t.wait(120); t.r.key = 19; t.alive(); t.wait(600); };
@@ -240,5 +266,32 @@ const fmStation = (f01) => P.cmd.fm(f01);
   const mask = (k) => { const p = k >> 7; let keep = 0xFF; for (let bit = 0; bit < 8; bit++) if (p * 8 + bit >= 32 && p * 8 + bit <= 47) keep &= ~(1 << bit); return keep; };
   const differ = a.filter(([name, l, listen], i) => { const m = b[i][1]; for (let k = 0; k < 1024; k++) if ((l[k] ^ m[k]) & (listen ? mask(k) : 0xFF)) return true; return false; }).map((x) => x[0]);
   check('the sound to the computer or not, the radio\'s screen says the same after each command (no dots left by the sampler; not PAUSED after a Resume)', differ.length === 0, differ.length ? 'different after: ' + differ.join(', ') : `${steps.length} commands`);
+}
+// ---- 1.0.2: the battery (issue #13): once a second, and the sound goes on. While it streams the ADC's inserted conversion reads it
+{
+  const t = start(), m = t.r.mem, bat = [], dec = P.decode, at = [];
+  P.decode = (k, p) => { if (k === 0x8A) bat.push({ T: t.r.T, type: p[0], v: p[1] | (p[2] << 8), pc: p[3], n: p.length }); return dec(k, p); };
+  let volts = 790, samples = 0, wrong = 0, dead = false;
+  const on = t.r.onStub.bind(t.r); t.r.onStub = (name) => { if (name === 'battery_sample') { samples++; if ((m.r32(REG.T_CR1) & 1) || (m.r32(REG.CR2) & 0x100)) wrong++; } return on(name); };
+  m.writeHooks.push([REG.CR2, REG.CR2 + 3, (a, n, v) => { if (!(v & 0x200000)) return; at.push(t.dma.phase((m.r32(REG.T_ARR) + 1) / 48000) * 48000);
+    if ((v & 0xF000) !== 0xF000 || ((m.r32(0x4001243C) >>> 15) & 31) !== 8) wrong++; m.w32(0x40012440, dead ? 0 : Math.round(volts * 2.93)); }]);
+  t.wait(3000); const idle = bat.length;
+  check('1.0.2: the battery once a second with no sound: the type, the volts and the per cent by the firmware\'s own curve (0x8A, 4 bytes)', idle >= 2 && idle <= 4 && bat.every((b) => b.n === 4 && b.v === 790 && b.type === 0 && b.pc === 65), `${idle} in 3 s, ${JSON.stringify(bat[0])}`);
+  for (const rate of [0, 1, 2]) {
+    at.length = 0; wrong = 0; volts = 790; t.r.setBattery(7.9); t.send(P.cmd.audio(rate, false, false, false)); t.wait(1500); t.send(listen(43350000)); t.send(P.cmd.audio(rate, false, false, true)); t.wait(2500);
+    const a0 = t.audio.length, b0 = bat.length; volts = 740;
+    for (let i = 0; i < 6; i++) { t.alive(); t.wait(1000); }
+    const s = stretch(t, a0), b = bat.slice(b0), period = m.r32(REG.T_ARR) + 1;
+    check(`1.0.2: ... while the sound streams at ${[9.6, 19.2, 38.4][rate]} kHz: still once a second, the volts and the per cent right, no stop of the stream, nothing lost`,
+      b.length >= 5 && Math.abs(b.at(-1).v - 740) <= 1 && Math.abs(b.at(-1).pc - 12) <= 1 && s.lost === 0 && s.over === 0 && s.a.every((f) => !f.start), `${b.length} readings, ${b[0].v} to ${b.at(-1).v}; lost ${s.lost}, over ${s.over}`);
+    check('1.0.2: ... each reading between two samples (a sample is under way for the first 216 cycles, a reading takes as long), and battery_sample() never while the stream runs',
+      at.length >= 5 && at.every((c) => c >= 250 && c <= period - 250) && wrong === 0, `${Math.min(...at).toFixed(0)} - ${Math.max(...at).toFixed(0)} of ${period} cycles, wrong ${wrong}`);
+  }
+  dead = true; const b1 = bat.length; for (let i = 0; i < 4; i++) { t.alive(); t.wait(1000); }
+  check('1.0.2: ... an inserted reading of 0 is no reading: the volts of the start of the stream, never 0.00 V', bat.slice(b1).every((b) => b.v > 700), bat.slice(b1).map((b) => b.v).join(' '));
+  dead = false; const a1 = t.audio.length; t.dma.stand = t.dma.starts; for (let i = 0; i < 3; i++) { t.alive(); t.wait(1000); }
+  const back = t.audio.slice(a1).find((f) => f.start);
+  check('1.0.2: ... a sampler that stands is started anew by the radio within two seconds', !!back && t.audio.length - a1 > 50 && !t.r.error, back ? 'the sound is back' : 'no sound');
+  P.decode = dec;
 }
 console.log(fails ? `${fails} FAILED` : 'PASS'); process.exit(fails ? 1 : 0);

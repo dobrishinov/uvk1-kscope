@@ -130,6 +130,20 @@ async def guide_on_a_phone(b):
     check('a phone: the window inside the screen', r['d'][0] >= 0 and r['d'][1] <= 390 and r['page'] <= 390, f'{r}')
     check('a phone: the subjects a row of chips that scrolls', r['chips'] and r['scroll'], f'{r}')
     check('a phone: no text wider than the window', not r['wide'], f'{r}')
+    pics = """(() => { const c = document.querySelector('.kg-pics'); if (!c) return null; const s = [...c.querySelectorAll('svg')], p = [...c.querySelectorAll('p')], R = (e) => e.getBoundingClientRect();
+          return { n: [s.length, p.length], drawn: s.every((e) => e.querySelectorAll('use').length === 2 && [...e.querySelectorAll('use')].every((u) => document.querySelector(u.getAttribute('href')) && u.getBBox().width > 10)),
+                   under: p.every((e, i) => R(e).top >= R(s[i]).bottom), beside: p.every((e, i) => R(e).left >= R(s[i]).right), inside: s.concat(p).every((e) => R(e).left >= R(c).left && R(e).right <= R(c).right), text: c.textContent }; })()"""
+    c = await m.evaluate(pics)
+    check('a phone: the three cables, each with its words under it', c and c['n'] == [3, 3] and c['drawn'] and c['under'] and c['inside'], f'{c}')
+    w = await (await b.new_context(viewport=dict(width=1280, height=900))).new_page()
+    await w.goto(URL)
+    await w.click('#guideBtn')
+    c = await w.evaluate(pics)
+    check('... on a computer beside it; USB-C to USB-C is to try, the Kenwood cable is not the one', c and c['drawn'] and c['beside'] and c['inside'] and 'To try: USB-C to USB-C. Works on computers' in c['text'] and 'Not this: the Kenwood' in c['text'], f'{c}')
+    await w.fill('.kg-find', 'kenwood')
+    c = await w.evaluate(pics)
+    check('... and the search finds them', c and c['n'] == [3, 3], f'{c}')
+    await w.close()
     last = (await m.evaluate(SUBJECTS))[-1]
     await m.tap(f'.kg-dlg nav button[data-id="{last}"]')
     seen = await m.evaluate(

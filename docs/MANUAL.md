@@ -2,7 +2,7 @@
 
 ([Български](MANUAL.bg.md))
 
-KScope 1.0.0 with its radio app KScope-PC 1.0.0, for the Quansheng UV-K1 / UV-K5 V3 with the F4HWN firmware. The radio measures and listens; a page in the browser shows an SDR-like spectrum and waterfall, scans the radio's memory channels very fast, and plays the radio's sound over the same USB cable.
+KScope 1.0.2 with its radio app KScope-PC 1.0.2, for the Quansheng UV-K1 / UV-K5 V3 with the F4HWN firmware. The radio measures and listens; a page in the browser shows an SDR-like spectrum and waterfall, scans the radio's memory channels very fast, and plays the radio's sound over the same USB cable.
 
 **Contents:** 1. What it does · 2. Install and first start · 3. The radio app: KScope-PC · 4. Keys · 5. The page · 6. The sound on the computer · 7. Settings and what is saved · 8. How it works · 9. Levels and accuracy · 10. How to scan: situation by situation · 11. Limits · 12. Troubleshooting · 13. Testing without a radio · 14. Building · 15. Versions
 
@@ -18,9 +18,15 @@ On its own KScope-PC only waits for the computer - that is what the "PC" in its 
 
 You need a UV-K1 or UV-K5 V3 with F4HWN v7 (app API level 4), an ordinary USB-C to USB-A cable that carries data, and Chrome or Edge (on Android: Chrome 148 or newer).
 
-**The cable** goes into the radio's **USB-C** port at one end and the computer's USB-A port at the other, the kind that charges and connects a phone (a charge-only cable shows no port). **Not** the Kenwood programming cable with two round pins (K1) for the side jack: KScope talks to the radio only over USB-C, so with that cable the page finds no radio. **A USB-C to USB-C cable does not work either**: on a computer or a phone with USB-C only, put a USB-C to USB-A adapter (OTG) in front of the USB-C to USB-A cable.
+**Experimental for now:** F4HWN v8 on these radios, and the UV-K10 Pro with its own F4HWN v8. The same `KScope-PC.app` is installed with UV Studio. This manual is written for F4HWN v7.
 
-![An ordinary USB-C to USB-A data cable, not the Kenwood two-pin programming cable](images/usb-cable-a.svg)
+**The cable**
+
+- An ordinary **USB-C to USB-A** cable that carries data (as for a phone): USB-C into the radio, USB-A into the computer. A cable that only charges shows no port. On a computer with USB-C only, use a USB-C to USB-A adapter (OTG) in front of the cable
+- To try, if you like: **USB-C to USB-C**. It has worked on computers; the radio does not charge over it, and the noise that the ordinary cable brings in on its 5 V line is not there. On a phone it may not work
+- **Not** the Kenwood programming cable with two round pins for the side jack: KScope talks to the radio only over USB-C, so with it the page finds no radio
+
+![An ordinary USB-C to USB-A data cable, or USB-C to USB-C to try, not the Kenwood two-pin programming cable](images/usb-cables.svg)
 
 1. Open the page ([dobrishinov.github.io/uvk1-kscope](https://dobrishinov.github.io/uvk1-kscope/)) and get `KScope-PC.app` from it: the settings (⚙), **Download the radio app**. The page keeps it with itself, so this works with no internet too; each [release](https://github.com/dobrishinov/uvk1-kscope/releases/latest) has it as well. Install it with UV Studio. Then close UV Studio: only one program at a time can hold the radio's port.
 2. On the radio open the Apps list (`F`, `7`) and start **KScope-PC**. It shows the page's address and waits.
@@ -38,7 +44,7 @@ To look around first, press **Try without a radio**: a made-up radio with a few 
 
 ## 3. The radio app: KScope-PC
 
-In the radio's Apps list it is **KScope-PC**; on its own screen the corner says `KSCOPE`. Everything is chosen on the page. The radio's screen says what it is doing.
+In the radio's Apps list it is **KScope-PC**; on its own screen the corner says `KSCOPE` and its version. Everything is chosen on the page. The radio's screen says what it is doing.
 
 ![The screens of KScope-PC](images/radio.png)
 
@@ -46,9 +52,9 @@ The top row is the same on every screen:
 
 | Part | Example | Meaning |
 |---|---|---|
-| Top left | `KSCOPE` | the app |
+| Top left | `KSCOPE` `1.0.2` | the app and its version |
 | Top middle | `USB` | the page is connected. `PAUSED`: the scan stands. `LISTEN`: stopped on a signal. `STAY`: listening where the page said. Nothing: no computer |
-| Top right | `65%` and the battery | the radio's battery, as the firmware shows it |
+| Top right | `65%` and the battery | the radio's battery, as the firmware shows it. It is read anew all the time (from app 1.0.2; before it stood at what it was when the app started). While the sound goes to the computer the screen stands, so there look at the page |
 | Bottom row | `[M] PAUSE` `[EXIT] STOP` | what the keys do now |
 
 ### 3.1 No computer, and connected
@@ -153,7 +159,9 @@ The mouse is in section 5.7.
 
 ## 5. The page
 
-- **The top bar:** the connection, Connect / Disconnect, the demo radio; at the right Audio Out (with Computer also the data rate, REC and the volume) the guide (the book; on a phone under 385 px it is only in the settings) and the settings (⚙).
+- **The top bar:** the page's version beside its name, the connection, Connect / Disconnect, the demo radio; at the right **the radio's battery** (below), Audio Out (with Computer also the data rate, REC and the volume), the guide (the book; on a phone under 385 px it is only in the settings) and the settings (⚙).
+- **The radio's battery**, `73 % · 7.95 V`, once a second (radio app 1.0.2; with an older one it is not there). Amber from 20 %, red from 5 % with a notice that stays till you close it: **while an app runs, the firmware gives no warning of its own**, and a computer's USB port may charge less than the radio uses. The per cent is the radio's own, as on its screen, by the battery type in its menu (`BatTyp`): if the volts are right and the per cent is not, look there.
+- `Radio App 1.0.1 · 1.0.2 available`: the radio's app works, and the page carries a newer one (⚙, Download the radio app).
 - **Left:** the Spectrum card - the spectrum over the waterfall - and Activity under it.
 - **Right:** the top card (what the radio does now), then Scan, Receiver and Threshold.
 - On a narrow screen everything is one column. Drag a line between two panes to size them; click a card's title to fold it.
@@ -167,7 +175,7 @@ The mouse is in section 5.7.
 | Big number | `433.500 MHz` `KARDZHALI` | what the radio listens to, with the channel's name; or the range being scanned |
 | Word at the right | `RUNNING`, `WARM-UP`, `STOPPED`, `LISTENING`, `FM`, `PAUSED`, `NOT RUNNING` | what goes on: scanning; measuring the noise after a Start; stopped on a signal; listening where you said; an FM station plays |
 | Level bar | a mark at `noise`, a scale `+10 +20 ...` | the level while it listens, and how far it stands over the noise |
-| Line under it | `-91 dBm · +32 dB · back to the sweep when it ends` | the level, the level over the noise, what happens next; the sub-tone (CTCSS / DCS) when there is one |
+| Line under it | `AM · Auto` `-91 dBm · +32 dB · back to the sweep when it ends` | the mode it listens in: `AM · Auto` or `FM · Auto` is what Mode Auto took, `AM`, `FM` or `USB` alone is chosen by hand; the level, the level over the noise, what happens next; the sub-tone (CTCSS / DCS) when there is one |
 | **Squelch** | Auto, Open, Off | Auto: sound only on a signal over the threshold. Open: always, noise too. Off: silent. For the radio's speaker with Audio Out: Radio, for the computer's sound with Computer |
 | **Continue** | | while it listens: go on scanning now |
 | **Skip** | | go on, and leave this frequency out. Skipped frequencies are listed under the buttons (× takes one back) and are kept |
@@ -232,6 +240,7 @@ After a Start the top card says `WARM-UP` and counts down: the noise is measured
 
 | Where | Do | Result |
 |---|---|---|
+| Spectrum, a bar | point at it | the frequency, the channel's name and number (`Ch 10`: as `CH-0010` on the radio), the level, where it stops |
 | Spectrum | click | listen there |
 | Spectrum | drag across | zoom into it |
 | Spectrum | wheel | zoom in and out around the pointer |
@@ -396,7 +405,7 @@ Tip: if a band is full of false signals from a strong transmitter near by, a fix
 
 **11. No internet where you are going.** Open the page once at home (or install it). There its address opens with no internet. Or carry the one file `kscope-page-vX.html`.
 
-**12. A phone.** Android, Chrome 148 or newer, the USB-C to USB-A cable through a USB-C to USB-A adapter (OTG) on the phone (a USB-C to USB-C cable does not work). Everything is in one column; Smooth animation off makes it lighter.
+**12. A phone.** Android, Chrome 148 or newer, the USB-C to USB-A cable through a USB-C to USB-A adapter (OTG) on the phone (a USB-C to USB-C cable may not work on a phone). Everything is in one column; Smooth animation off makes it lighter.
 
 | Situation | What to expect | What to do |
 |---|---|---|
@@ -426,8 +435,10 @@ Tip: if a band is full of false signals from a strong transmitter near by, a fix
 
 | You see | Likely | Do |
 |---|---|---|
-| No port to choose, or it will not open | another program holds the port; a cable without data lines; the two-pin programming cable (K1) instead of USB-C; a USB-C to USB-C cable; a browser without Web Serial | close UV Studio; a USB-C to USB-A data cable in the radio's USB-C port; Chrome or Edge |
+| No port to choose, or it will not open | another program holds the port; a cable without data lines; the two-pin programming cable (K1) instead of USB-C; a USB-C to USB-C cable on a phone; a browser without Web Serial | close UV Studio; a USB-C to USB-A data cable in the radio's USB-C port; Chrome or Edge |
 | `Radio App ...: update it` in the top bar | the app on the radio is older than the page needs | put the page's `KScope-PC.app` on the radio (⚙ > Download the radio app) |
+| `Radio App ... · ... available` in the top bar | it works, but the page carries a newer radio app | put it on the radio when you can (⚙ > Download the radio app) |
+| No battery in the top bar | a radio app before 1.0.2 | the same |
 | `Radio App ...: newer than this page` in the top bar | the app on the radio is for a newer page (another first number) | open the page again with internet for the newest one, or put this page's app on the radio |
 | Connected, but nothing moves | the scan is paused, or the app was closed | Start on the page; `MENU` on the radio if it says `PAUSED`; start KScope-PC again |
 | The scan stops on noise all the time | the threshold is too close to the noise | Margin up; keep the two channel ticks on; Skip that frequency |

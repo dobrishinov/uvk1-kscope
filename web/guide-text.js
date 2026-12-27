@@ -1,10 +1,22 @@
 // KScope page: the guide's text - what KScope does and how to use it, in plain words, by subject (shown by guide.js, opened by the book
 // in the top bar or the last row of the settings). Each subject: { id, title, icon, blocks }, a block ['p', text] a paragraph, ['h',
-// text] a small heading, ['steps', [text...]] numbered steps, ['note', text] a box, ['dl', [[word, meaning]...]] words and what they mean.
+// text] a small heading, ['steps', [text...]] numbered steps, ['note', text] a box, ['dl', [[word, meaning]...]] words and what they mean,
+// ['pics', [[picture, words, more words]...]] pictures (KScopeGuidePics) with their words beside them.
 // Text only, and only signs the page's font has (no arrows, no gear, no emoji): the keys and buttons are named in words.
 // When the page changes, its guide changes in the same change (docs/MANUAL.md says the same at more length).
 (function (root) {
   'use strict';
+  // the pictures of its ['pics', ...] block (300 x 40): the cables. PLUGS: what they are drawn with, in the first
+  const PLUGS =
+    '<defs><linearGradient id="kc-metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f7f8"/><stop offset=".45" stop-color="#c3ced2"/><stop offset=".55" stop-color="#9aabb1"/><stop offset="1" stop-color="#dfe6e8"/></linearGradient><linearGradient id="kc-body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#55707a"/><stop offset=".5" stop-color="#3a5058"/><stop offset="1" stop-color="#26363b"/></linearGradient><g id="kc-usbc"><rect x="0" y="-6.5" width="25" height="13" rx="6.5" fill="url(#kc-metal)" stroke="#7d8f95" stroke-width=".8"/><path d="M5 -3.2H21" stroke="#fff" stroke-opacity=".7" stroke-width="1.2" stroke-linecap="round"/><rect x="22" y="-9" width="5" height="18" rx="1.5" fill="#25353a"/><rect x="26" y="-12.5" width="40" height="25" rx="7" fill="url(#kc-body)"/><rect x="30" y="-10.5" width="32" height="4" rx="2" fill="#fff" fill-opacity=".10"/><path d="M51 -8V8M55 -8V8M59 -8V8" stroke="#22313a" stroke-width="1.6" stroke-linecap="round"/><path d="M66 -9.5L82 -5.5V5.5L66 9.5Z" fill="url(#kc-body)"/></g><g id="kc-usba"><rect x="0" y="-10" width="36" height="20" rx="1.5" fill="url(#kc-metal)" stroke="#7d8f95" stroke-width=".8"/><rect x="7" y="-6.5" width="7" height="4.5" rx=".8" fill="#1a272b"/><rect x="7" y="2" width="7" height="4.5" rx=".8" fill="#1a272b"/><path d="M29 -10V10" stroke="#8a9ca2" stroke-width="1"/><rect x="35" y="-12" width="5" height="24" rx="1.5" fill="#25353a"/><rect x="39" y="-14.5" width="42" height="29" rx="7" fill="url(#kc-body)"/><rect x="43" y="-12.5" width="34" height="4" rx="2" fill="#fff" fill-opacity=".10"/><path d="M66 -9V9M70 -9V9M74 -9V9" stroke="#22313a" stroke-width="1.6" stroke-linecap="round"/><path d="M81 -10L97 -5.5V5.5L81 10Z" fill="url(#kc-body)"/></g><g id="kc-k1"><path d="M4 -14.5H36V-5.5H4Q-1 -5.5 0 -10Q-1 -14.5 4 -14.5Z" fill="url(#kc-metal)" stroke="#7d8f95" stroke-width=".8"/><rect x="9" y="-14.5" width="2.5" height="9" fill="#1a272b"/><rect x="19" y="-14.5" width="2.5" height="9" fill="#1a272b"/><path d="M11 5H36V12H11Q7 12 7.5 8.5Q7 5 11 5Z" fill="url(#kc-metal)" stroke="#7d8f95" stroke-width=".8"/><rect x="15" y="5" width="2.2" height="7" fill="#1a272b"/><rect x="23" y="5" width="2.2" height="7" fill="#1a272b"/><rect x="35" y="-20" width="46" height="40" rx="9" fill="url(#kc-body)"/><rect x="39" y="-18" width="38" height="5" rx="2.5" fill="#fff" fill-opacity=".10"/><path d="M81 -10L98 -5.5V5.5L81 10Z" fill="url(#kc-body)"/></g></defs>';
+  root.KScopeGuidePics = {
+    usual:
+      PLUGS +
+      '<path d="M57 20H206" stroke="#5a737b" stroke-width="6" stroke-linecap="round"/><use href="#kc-usbc" transform="translate(6 20) scale(0.62 0.62)"/><use href="#kc-usba" transform="translate(266 20) scale(-0.62 0.62)"/><circle cx="286" cy="20" r="10" fill="#4ade6b"/><path d="M280.5 20l4 4 7.5 -8" fill="none" stroke="#0e1f12" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>',
+    both: '<path d="M57 20H215" stroke="#5a737b" stroke-width="6" stroke-linecap="round"/><use href="#kc-usbc" transform="translate(6 20) scale(0.62 0.62)"/><use href="#kc-usbc" transform="translate(266 20) scale(-0.62 0.62)"/><circle cx="286" cy="20" r="10" fill="#f0a030"/><path d="M280.5 20l4 4 7.5 -8" fill="none" stroke="#2a1a04" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>',
+    kenwood:
+      '<g opacity=".6"><path d="M67 20H206" stroke="#5a737b" stroke-width="6" stroke-linecap="round"/><use href="#kc-k1" transform="translate(6 20) scale(0.62 0.62)"/><use href="#kc-usba" transform="translate(266 20) scale(-0.62 0.62)"/></g><circle cx="286" cy="20" r="10" fill="#ff7a66"/><path d="M281.5 15.5l9 9M290.5 15.5l-9 9" fill="none" stroke="#2a0d08" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>'
+  };
   root.KScopeGuide = [
     {
       id: 'start',
@@ -32,7 +44,19 @@
         ['h', 'What you need'],
         [
           'p',
-          'A Quansheng UV-K1 or UV-K5 V3 with the F4HWN firmware v7, an ordinary USB-C to USB-A cable that carries data (as for a phone; not the Kenwood two-pin programming cable, K1: KScope talks only over USB-C; a USB-C to USB-C cable does not work, so a phone needs a USB-C to USB-A adapter, OTG), and Chrome or Edge on a computer (on Android: Chrome 148 or newer). KScope never transmits, and the page sends nothing to the internet.'
+          'A Quansheng UV-K1 or UV-K5 V3 with the F4HWN firmware v7 (v8, and the UV-K10 Pro with its v8, are experimental for now), a USB cable that carries data (below; a phone needs a USB-C to USB-A adapter, OTG), and Chrome or Edge on a computer (on Android: Chrome 148 or newer). KScope never transmits, and the page sends nothing to the internet.'
+        ],
+        [
+          'pics',
+          [
+            ['usual', 'The cable: an ordinary USB-C to USB-A', 'that carries data, as for a phone.'],
+            [
+              'both',
+              'To try: USB-C to USB-C.',
+              'Works on computers, with no noise from the 5 V line. It does not charge the radio and may not work on a phone.'
+            ],
+            ['kenwood', 'Not this: the Kenwood programming cable', 'with two round pins.']
+          ]
         ]
       ]
     },
@@ -46,7 +70,7 @@
           [
             [
               'The top bar',
-              'the connection, Connect radio, Try without a radio; at the right Audio Out (Radio, Computer, Mute), the book (this guide; on a small phone it is the last row of the settings) and the settings'
+              "the version, the connection, Connect radio, Try without a radio; at the right the radio's battery (red from 5 %: charge it, the radio does not warn while an app runs), Audio Out (Radio, Computer, Mute), the book (this guide; on a small phone it is the last row of the settings) and the settings"
             ],
             ['Spectrum card', 'the spectrum over the waterfall, on the left; RF or Audio at its top'],
             ['Activity', 'under the spectrum: what was heard or noted'],
@@ -69,7 +93,7 @@
       blocks: [
         [
           'p',
-          "In the radio's Apps list it is KScope-PC; on its own screen the corner says KSCOPE. Everything is chosen on this page; the radio's screen says what it is doing. On its own it only waits for the computer."
+          "In the radio's Apps list it is KScope-PC; on its own screen the corner says KSCOPE and its version. Everything is chosen on this page; the radio's screen says what it is doing. On its own it only waits for the computer."
         ],
         ['h', 'The word at the top'],
         [
@@ -251,7 +275,7 @@
         [
           'dl',
           [
-            ['Mode', 'Auto, FM, AM, USB. Auto is AM in the airband, FM elsewhere, also where the sweep stops by itself'],
+            ['Mode', 'Auto, FM, AM, USB. Auto is AM in the airband, FM elsewhere, also where the sweep stops by itself; the top card says which'],
             ['Filter', 'Auto, VFO, 25k, 12.5k, 6.25k. Narrower hears weaker stations and splits close channels'],
             ['Gain', "Auto is the radio's AGC; a fixed step (High, Mid, Low) helps with strong signals near by"]
           ]
@@ -451,7 +475,7 @@
           [
             [
               'No port, or it will not open',
-              "close UV Studio; a USB-C to USB-A cable with data lines, in the radio's USB-C port (not the two-pin programming cable, not USB-C to USB-C); Chrome or Edge"
+              "close UV Studio; a USB-C to USB-A cable with data lines, in the radio's USB-C port (not the two-pin programming cable; USB-C to USB-C may not work on a phone); Chrome or Edge"
             ],
             [
               'Radio App ...: update it',
@@ -461,6 +485,7 @@
               'Radio App ...: newer than this page',
               "the app on the radio is for a newer page: open the page again with internet, or put this page's app on the radio"
             ],
+            ['Radio App ... available', 'it works, but the page carries a newer radio app: the settings, Download the radio app'],
             ['Connected, but nothing moves', 'press Start; MENU on the radio if it says PAUSED; start KScope-PC again'],
             ['It stops on noise all the time', 'Margin up; keep the two channel ticks on; Skip that frequency'],
             ['It never stops on a weak station', 'Margin down, Speed Precise, or a Manual threshold'],

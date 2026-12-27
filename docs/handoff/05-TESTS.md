@@ -8,15 +8,15 @@ browser tests; `app/KScope-PC.app` built.
 ```
 bash app/build.sh
 WEB=../uvk1-app-bench/web node tests/test_kscope.js      # the app in the emulator: 56 checks
-WEB=../uvk1-app-bench/web node tests/test_audio.js       # the app's USB audio in the emulator: 32 checks
+WEB=../uvk1-app-bench/web node tests/test_audio.js       # the app's USB audio in the emulator: 43 checks
 WEB=../uvk1-app-bench/web node tests/fuzz_kscope.js      # random commands, garbage, cable, keys
 python3 tests/e2e_radio.py --bench ../uvk1-app-bench/web # the page and the real app in one browser: 56 checks
-python3 tests/e2e_page.py                                # the page with its demo radio: 281 checks
+python3 tests/e2e_page.py                                # the page with its demo radio: 308 checks
 python3 tests/e2e_page.py --only waterfall,trace         # the blocks of those themes
 python3 tests/e2e_page.py --block picture_card_pale      # one block
-python3 tests/e2e_page.py --list                         # the 15 themes and the blocks of each
+python3 tests/e2e_page.py --list                         # the 16 themes and the blocks of each
 python3 tools/narrow.py web out/                         # the controls at 370 px with a wide font
-python3 tools/dev/faults.py                              # 46 faults put in the page, one or more a theme: its tests must fail
+python3 tools/dev/faults.py                              # 62 faults put in the page, one or more a theme: its tests must fail
 (cd tools/dev && npm install && node names.js && npm run format-check)   # no name twice; the formatting
 python3 tools/dev/links.py                               # the documents: every relative link, picture and #heading is there
 ```

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # KScope's texts as assets (read with asset_read): kscope_assets.bin + kscope_assets.h (T_* offsets)
-import sys
-T = [('T_KSCOPE', 'KSCOPE'), ('T_USB', 'USB'), ('T_PAUSED', 'PAUSED'), ('T_LISTEN', 'LISTEN'), ('T_STAY', 'STAY'),
+import os, sys
+T = [('T_KSCOPE', 'KSCOPE'), ('T_VER', os.environ['APP_VER']), ('T_USB', 'USB'), ('T_PAUSED', 'PAUSED'), ('T_LISTEN', 'LISTEN'), ('T_STAY', 'STAY'),
      ('T_M', 'M'), ('T_STAR', 'F'), ('T_EXIT', 'EXIT'), ('T_STOP', 'STOP'), 
      ('T_PAUSE', 'PAUSE'), ('T_RESUME', 'RESUME'), ('T_CONT', 'CONTINUE'), ('T_FMB', ' ON FM CHIP'), ('T_SKIP', 'SKIP'), ('T_FMOFF', 'FM OFF'),
      
@@ -12,7 +12,6 @@ blob, h = b'', ['/* made by gen_assets.py */']
 for name, s in T:
     h.append(f'#define {name} {len(blob)}u'); blob += s.encode() + b'\0'
 blob += b'\0' * 40                                       # reads of 40 bytes never run past the end
-import os
 here = os.path.dirname(os.path.abspath(__file__))
 # the screens' code blobs (build.sh makes them; the first pass, for the texts' offsets, has none yet)
 parts = [('BLOB_LIB', 'blob_lib.bin'), ('BLOB_IDLE', 'scr_idle.bin'), ('BLOB_RANGE', 'scr_range.bin'), ('BLOB_LIST', 'scr_list.bin'), ('BLOB_LISTEN', 'scr_listen.bin'),

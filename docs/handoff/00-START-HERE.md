@@ -1,6 +1,6 @@
 # KScope handoff, part 0: start here
 
-16 December 2026. KScope 1.0.1 - page 1.0.1, radio app KScope-PC 1.0.1: the 8.33k step for the airband (issue #3, PR #4) and Mode Auto's AM on the radio's own stops (issue #2); not yet tried on a radio. 1.0.0 (published on GitHub) was the first public version. It was made as page 0.8.0 and app 0.2.1 (the owner tried app 0.2.0 on his radio with page 0.7.4 and found the dots that 0.2.1 fixes); 1.0.0 adds the version rule, the radio app inside the page and the scan of all 1024 channels; tried by the owner on his UV-K1 on 13 December 2026: a channel scan of 123 channels with VHF and UHF mixed in the memory (the false stops of the first build found, the two passes fixed them, 0.5 s a sweep at Fast), broadcast FM on the FM chip beside a sweep of 88 - 108 MHz with its sound on the computer, the Audio view, a range of 18 - 226 MHz, a scan list (PMR).
+23 December 2026. KScope 1.0.2 - page 1.0.2, radio app KScope-PC 1.0.2: the radio's battery read all the time and shown on the page (issue #13), a note when the radio's app is older than the page's, the mode Auto took, the page's version, the channel's number in the tip, the app's version on the radio's screen, two repairs of the page's looks (#5 - #11). The battery's code was tried on his radio for two hours. Before it 1.0.1 (16 December 2026, published): the 8.33k step for the airband (issue #3, PR #4) and Mode Auto's AM on the radio's own stops (issue #2). 1.0.0 (published on GitHub) was the first public version. It was made as page 0.8.0 and app 0.2.1 (the owner tried app 0.2.0 on his radio with page 0.7.4 and found the dots that 0.2.1 fixes); 1.0.0 adds the version rule, the radio app inside the page and the scan of all 1024 channels; tried by the owner on his UV-K1 on 13 December 2026: a channel scan of 123 channels with VHF and UHF mixed in the memory (the false stops of the first build found, the two passes fixed them, 0.5 s a sweep at Fast), broadcast FM on the FM chip beside a sweep of 88 - 108 MHz with its sound on the computer, the Audio view, a range of 18 - 226 MHz, a scan list (PMR).
 
 | Part | File | What |
 |---|---|---|
@@ -40,10 +40,10 @@ How he works:
 - **Three numbers since 0.8.0 / 0.2.0.** Before it the versions were written with two: page 0.74 is 0.7.4, app 0.20 is 0.2.0,
   0.19 is 0.1.9, 0.18 is 0.1.8. The app's number travels as one byte (20): the page writes it with three numbers. The changelog and the
   older documents keep the two-number names for what was made under them.
-- Page **1.0.1**: `web/` (no build step). It needs radio app 1.0.0 or newer of the same first number and says so for another (8.33k is greyed
-  with an app older than 1.0.1); it carries `KScope-PC.app` 1.0.1 (Settings, Download the radio app).
-- Radio app **KScope-PC 1.0.1** (`KScope-PC.app`, 1.0.0 with the 8.33k step and Mode Auto's AM on its own stops; in the radio's Apps list "KScope-PC", on its screen `KSCOPE`): 3928 of 4096 bytes of
-  code, **168 free**; 3794 of 3840 bytes of assets; the least stack 1084 bytes (240 must stay free). It sweeps every ticked channel, all 1024: the VHF input's by number, then the UHF input's. Built by `app/build.sh`. The owner chose the name so that it says the app needs a
+- Page **1.0.2**: `web/` (no build step). It needs radio app 1.0.0 or newer of the same first number and says so for another (8.33k is greyed
+  with an app older than 1.0.1); it carries `KScope-PC.app` 1.0.2 (Settings, Download the radio app).
+- Radio app **KScope-PC 1.0.2** (`KScope-PC.app`, 1.0.1 and the battery; in the radio's Apps list "KScope-PC", on its screen `KSCOPE`): 4024 of 4096 bytes of
+  code, **72 free**; 3726 of 3840 bytes of assets; the least stack 1068 bytes (240 must stay free). It sweeps every ticked channel, all 1024: the VHF input's by number, then the UHF input's. Built by `app/build.sh`. The owner chose the name so that it says the app needs a
   computer; the project, the repository and the page stay "KScope".
 - **Version 2** is page 0.64 with app 0.18, kept whole before the code was tidied (`KScope_v2_page-0.64.zip`);
   version 1 is page 0.41. Either can be gone back to.
@@ -80,7 +80,7 @@ Before zipping: remove `__pycache__`, and from `app/` the built files (`KScope-P
 
 ```
 app/      the radio app (C), build.sh, sdk/
-web/      index.html, kscope.css, protocol.js, demo.js, usbaudio.js, and the page's script in eleven parts:
+web/      index.html, kscope.css, protocol.js, demo.js, usbaudio.js, battery.js, and the page's script in eleven parts:
           core.js, link.js, frames.js, scan.js, draw.js, mouse.js, controls.js, audio.js, panes.js, store.js, start.js;
           manifest.webmanifest, sw.js, icons/ (installing, and the page with no internet)
 index.html, sw.js   the front door of GitHub Pages (on to web/), with its own small service worker

@@ -11,7 +11,8 @@ OBJCOPY=/opt/toolchain/bin/arm-none-eabi-objcopy
 command -v arm-none-eabi-gcc >/dev/null 2>&1 && { CC=arm-none-eabi-gcc; OBJCOPY=arm-none-eabi-objcopy; }
 APP=kscope
 APP_NAME="KScope-PC"
-APP_VER="1.0.1"
+APP_VER="1.0.2"
+export APP_VER                                 # gen_assets.py: the version on the radio's screen
 APP_API_MIN=4                                  # the memory-channel service (mr)
 CFLAGS="-mcpu=cortex-m0plus -mthumb -Oz -fno-tree-sink -fno-reorder-blocks -fno-move-loop-invariants -fno-ipa-cp -fno-rerun-cse-after-loop -fno-expensive-optimizations -fno-tree-loop-im -std=gnu11 -ffreestanding -fno-builtin -fno-common \
   -fomit-frame-pointer -ffunction-sections -fdata-sections -Wall -Wextra -fno-tree-vrp -I$SDK -I. -DAPP_VER_STR=\"$APP_VER\""
@@ -57,7 +58,7 @@ done
 # sound's ring while it streams, and the app ended the saver at once anyway, so the backlight never went off. Without it the
 # backlight goes off after the radio's own time, whatever the menu says.
 "$PYTHON" "$SDK/pack_app.py" "${APP}.bin" "${APP_NAME}.app" --name "$APP_NAME" --ver "$APP_VER" \
-  --api-min "$APP_API_MIN" --vma "$APP_VMA" --require serial --require fm --assets "${APP}_assets.bin" >/dev/null
+  --api-min "$APP_API_MIN" --vma "$APP_VMA" --require serial --require fm --require sysinfo --assets "${APP}_assets.bin" >/dev/null
 NM="${OBJCOPY%objcopy}nm"
 END=$("$NM" "${APP}.elf" | awk '/ __app_end$/ {print $1}')
 echo "${APP_NAME}.app ${APP_VER}: $(( 0x$END - APP_VMA )) of 4096 B used ($(( APP_VMA + 4096 - 0x$END )) free), $(wc -c < ${APP}_assets.bin) B of assets"

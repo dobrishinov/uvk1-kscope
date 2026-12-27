@@ -10,6 +10,7 @@
 //     remember: 'myapp.guideAt',                                  // a localStorage key: the subject last read opens again
 //     at: 'start',                                                // or open at this subject
 //     icons: { name: [x, y, size, 'path d'] or 'path d' },        // pictures of your own, used as icon: 'my:name'
+//     pics: { name: 'svg shapes' },                               // the pictures of the 'pics' blocks
 //     words: { find, close, nothing, subjects },                  // the window's own words (another language)
 //   }) -> { close(), show(id) }
 //
@@ -20,6 +21,7 @@
 //   ['steps', ['text', ...]]           numbered steps
 //   ['note', 'text']                   a box: a tip, a caution
 //   ['dl', [['word', 'meaning'], ...]] words and what they mean (on a phone: one under the other)
+//   ['pics', [['name', 'words', 'more'], ...]] pictures (300 x 40, from pics) with their words beside them, the first ones strong
 // Text only: the guide builds its own elements (no HTML is taken from the text).
 // Esc, a click outside or the X closes it. The search finds every block that has the words, under its subject's name
 // (a click on the name opens that subject).
@@ -115,6 +117,13 @@
   }
   const WORDS = { find: 'Find in the guide', close: 'Close', nothing: 'Nothing about "%s".', subjects: 'Subjects' };
 
+  function picture(shapes) {
+    const s = document.createElementNS(NS, 'svg');
+    s.setAttribute('aria-hidden', 'true');
+    s.setAttribute('viewBox', '0 0 300 40');
+    s.innerHTML = shapes || '';
+    return s;
+  }
   function open(o) {
     const W = Object.assign({}, WORDS, o.words);
     const own = typeof o.subjects === 'function' ? o.subjects() : o.subjects;
@@ -147,8 +156,10 @@
             ? h('ol.kg-steps', ...x.map((t) => h('li', t)))
             : k === 'dl'
               ? h('dl.kg-dl', ...x.flatMap(([a, c]) => [h('dt', a), h('dd', c)]))
-              : h('p', x);
-    const text = (b) => [].concat(b[1]).flat().join(' ');
+              : k === 'pics'
+                ? h('div.kg-pics', ...x.flatMap(([n, a, c]) => [picture((o.pics || {})[n]), h('p', h('b', a), ' ' + c)]))
+                : h('p', x);
+    const text = (b) => (b[0] === 'pics' ? b[1].map((r) => r.slice(1)) : [].concat(b[1])).flat().join(' ');
     let cur = o.at || get() || G[0].id;
     const show = () => {
       const q = find.value.trim().toLowerCase();

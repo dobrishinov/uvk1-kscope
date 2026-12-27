@@ -2,13 +2,13 @@
 
 ## The release checklist (on a radio)
 
-Page 1.0.1 with app KScope-PC 1.0.1 (the one the page carries: ⚙, Download the radio app; older apps get "update it"). The steps were written with the defaults before 0.8.0: where a step names a setting, set it as the step says. About half an hour. Every step passes before a version is published; a step that
+Page 1.0.2 with app KScope-PC 1.0.2 (the one the page carries: ⚙, Download the radio app; a 1.0.0 or 1.0.1 is told "1.0.2 available" and works, one before 1.0.0 gets "update it"). The steps were written with the defaults before 0.8.0: where a step names a setting, set it as the step says. About half an hour. Every step passes before a version is published; a step that
 does not, written down with what was seen (the speed, the band, the level).
 
 | # | Do | You should see |
 |---|---|---|
 | 1 | ⚙, **Download the radio app**; install that `KScope-PC.app` with UV Studio (delete an older `KScope` from the radio's list); close UV Studio; on the radio `F`, `7`, KScope-PC, no cable | the radio's "waiting" screen |
-| 2 | Plug the USB-C to USB-A data cable into the radio's USB-C port and the computer, open the page in Chrome or Edge, **Connect radio**, choose the port | "Radio App 1.0.1" in the top bar; the radio's screen says connected; with Start on connect on (the default since 0.8.0) the scan starts by itself; Channels lists the radio's channels and its scan lists |
+| 2 | Plug the USB-C to USB-A data cable into the radio's USB-C port and the computer, open the page in Chrome or Edge, **Connect radio**, choose the port | "Radio App 1.0.2" in the top bar; the radio's screen says connected; with Start on connect on (the default since 0.8.0) the scan starts by itself; Channels lists the radio's channels and its scan lists |
 | 3 | Range 430 - 440 MHz, 25k, On a signal: Listen, **Start** at Speed **Fast**; then the same at **Normal** and at **Precise** | the warm-up's words, then the threshold line; it stops on a station and the speaker plays it; a few seconds after the station ends it sweeps on. With a strong station and with a weak one, at each speed |
 | 4 | Click an empty place in the spectrum | the green line there; in the now card the level bar's mark stands where the level is (about +0 dB over the noise) |
 | 5 | While it listens to a station: **Continue**; at the next stop **Skip**; at another stop `F` on the radio | Continue: back to the sweep. Skip and `F`: on, and never a stop there again; the frequency under Skipped (× takes it back) |
@@ -82,6 +82,16 @@ is in the top bar, the settings and the numbers are in ⚙ under USB audio. New 
 | A46 | Bands: **Air**; look at Step; **Start**, Mode Auto; a tower or an aircraft you can hear (or a signal generator on 118.00833 / 136.99167 MHz) | Step 8.33k chosen by Air, "2281 points across 19 MHz"; the peak on the channel's own point (hover: 118.00833 or 136.99167, not 118.008 / 136.989) |
 | A47 | The same range, Mode **Auto**, On a signal: **Listen**; let the sweep stop by itself on a station | the radio listens in AM (speech clear, not the FM noise); 145 MHz with the same Mode Auto stops in FM |
 | A48 | Frequency: Step **8.33k**, type 118.004, the + and - buttons | 118.00833 up, 117.99167 down, then 118.01667, 118.025; with KScope-PC 1.0.0 on the radio 8.33k is greyed in Range's Step ("Needs Radio App 1.0.1") |
+| A49 | Audio Out: Computer, Rate 38.4k, an FM station for 20 minutes or more, nothing touched | the battery in the top bar changes slowly (`73 % · 7.95 V`), the sound does not stop once, and "lost" in the top bar stays away or small (while it plays, move and zoom the plot, open another tab). Tried by the owner with the test build of this code on 23 December 2026: two hours, 7102 readings, no stop |
+| A50 | EXIT, then the battery in the radio's own menu or main screen | the volts and the per cent the page showed last (within 2 %), also on a UV-K10 Pro |
+| A51 | The sound on the radio's speaker (Audio Out: Radio), a scan for some minutes | the battery at the top right of the radio's screen follows, too |
+| A52 | An older KScope-PC (1.0.1) with this page | "Radio App 1.0.1 · 1.0.2 available", one note, everything works, no battery in the bar. Unplug and plug the radio, open the app again: the note again, with no reload. EXIT and start 1.0.2: "Radio App 1.0.2 · connected" by itself |
+| A53 | Mode Auto: listen on an airband channel and on a 2 m one; then Mode AM, FM, USB | `AM · Auto`, `FM · Auto`; then `AM`, `FM`, `USB` before the level in the top card |
+| A54 | Channels: the pointer over a bar | the channel's number after its name (`Ch 10`), the same as `CH-0010` on the radio and as in your programming software |
+| A55 | The radio's screen: waiting, connected, scanning, MENU (paused), listening | `KSCOPE 1.0.2` at the top left; the word beside it and the battery stand apart |
+| A56 | Audio Out: Computer, an FM station on Main, then FM, then Main, ten times; the same with Audio Out: Radio | each change is a short silence, then the station: no hiss or click before it |
+
+With F4HWN v8 and on a UV-K10 Pro (experimental): rows 1 - 3, A49 - A51 and A56, and what was seen written down with the radio and the firmware.
 
 Without a radio first: the tests below, and the page's **Try without a radio**.
 

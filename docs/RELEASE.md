@@ -46,8 +46,8 @@ radio app KScope-PC 1.0.0), and for every one after it.
    `scanner`, `spectrum`, `waterfall`, `web-serial`, `amateur-radio`.
 3. The workflow (`.github/workflows/build.yml`) needs `dobrishinov/uvk1-app-bench` to be public too: it
    checks the bench out to run the app in it.
-4. Wait for the workflow: green, and `KScope-PC.app` among its artifacts. (The workflow has not run on
-   GitHub yet: the first push is its first run.)
+4. Wait for the workflow: green, and `KScope-PC.app` among its artifacts. (About 10 minutes. If only "The page
+   with the app in the bench" fails: Re-run failed jobs - its timing on a shared machine.)
 5. Settings, General, Social preview: upload `docs/images/social-preview.png` (1280 x 640), the picture a
    link to the repository shows. A link to the page shows the same picture: both `index.html` files name it
    (`og:image`), by its address on Pages.
@@ -72,15 +72,15 @@ Open it once and look at:
 ## The release
 
 1. A tag for the page's version (`v1.0.0`) on the commit that was tried on the radio.
-2. A Release from the tag, with **`KScope-PC.app`** attached under exactly that name (the page's link
-   "Releases" and the documents send people to the latest release for it): the workflow's artifact of
-   that commit, `web/KScope-PC.app`, or the one built by `bash app/build.sh` - all three the same byte for byte.
+2. A Release from the tag, with **`KScope-1.0.0.zip`** (the version's own number) attached: it holds `KScope-PC.app`, under exactly that
+   name, and the page as one file (the page's link "Releases" and the documents send people to the latest release for the app). The app is
+   the workflow's artifact of that commit, `web/KScope-PC.app`, or the one built by `bash app/build.sh` - all three the same byte for byte.
    0.2.0 was tried on a radio by the owner on 7 December 2026; 1.0.0 (0.2.1's six fixes, and all 1024 channels) was tried on 13 December 2026
    (channels, FM, the Audio view, a range); the rest of rows A32 - A45 of `docs/TESTING.md` as the owner goes.
 3. Its title: `KScope 1.0.0 (radio app KScope-PC 1.0.0)`. Its text: what KScope is in two lines (README's
    first paragraph), what is needed (UV-K1 or UV-K5 V3, F4HWN v7 with app API level 4, Chrome or Edge),
    the steps of README's "Use it", and the list of what is new from CHANGELOG.md. The page as one file
-   (`kscope-page-v1.0.0.html`, `python3 tools/bundle.py web kscope-page-v1.0.0.html`; the radio app is inside it) may be attached too.
+   (`kscope-page-v1.0.0.html`, `python3 tools/bundle.py web kscope-page-v1.0.0.html`; the radio app is inside it) is in the zip.
 
 ## After
 

@@ -194,9 +194,9 @@ async def main():
         await pg.click('#connect')
         await pg.wait_for_timeout(2500)
         check(
-            'connected to the app: "Radio App 1.0.1" in the top bar and beside the page\'s version in the menu; the channels',
-            'Radio App 1.0.1' in await pg.inner_text('#connText')
-            and 'Radio App 1.0.1' in await pg.evaluate("document.getElementById('verText').textContent")
+            'connected to the app: "Radio App 1.0.2" in the top bar and beside the page\'s version in the menu; the channels',
+            'Radio App 1.0.2' in await pg.inner_text('#connText')
+            and 'Radio App 1.0.2' in await pg.evaluate("document.getElementById('verText').textContent")
             and await pg.evaluate("document.getElementById('verText').textContent.startsWith('KScope Page ')")
             and await pg.evaluate('kscope.channels.length') == 120,
             f"{await pg.inner_text('#connText')}; {await pg.evaluate('kscope.channels.length')} channels",
@@ -307,7 +307,7 @@ async def main():
         lf = await pg.evaluate("[kscope.loff, kscope.info.version]")
         check(
             'the radio is 1.0.1, so the page leaves the end of a stop to it (the offset measured and sent)',
-            lf[1] == '1.0.1' and lf[0] is not None,
+            lf[1] == '1.0.2' and lf[0] is not None,
             f'{lf}',
         )
         check(
@@ -705,7 +705,7 @@ async def main():
         await pg.wait_for_timeout(5000)
         check(
             '... KScope started: found by itself, the channels read then (without them no channel scan could start until a reload)',
-            'Radio App 1.0.1' in await pg.inner_text('#connText') and await pg.evaluate('kscope.channels.length') == 120 and not await pg.is_disabled('#go'),
+            'Radio App 1.0.2' in await pg.inner_text('#connText') and await pg.evaluate('kscope.channels.length') == 120 and not await pg.is_disabled('#go'),
             f"{await pg.inner_text('#connText')}, {await pg.evaluate('kscope.channels.length')} channels",
         )
         await pg.click('#act button[data-v="2"]')

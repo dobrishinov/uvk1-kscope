@@ -154,3 +154,27 @@ async def picture_card_pale(b):
         f'{p0} {p1} {e64[:2]}',
     )
     await m.close()
+
+
+@block('noradio', 'phone')
+async def the_radios_on_connect_your_radio(b):
+    # "Connect your radio" names the radios and their firmware, and what is experimental; with a radio there it does not
+    for w, h, rows in ((1280, 860, 1), (360, 740, 3)):
+        m = await (await b.new_context(viewport=dict(width=w, height=h))).new_page()
+        await m.goto(URL)
+        r = await m.evaluate("""(() => {
+              const R = (e) => e.getBoundingClientRect(), box = R(document.querySelector('.pe-box')), pic = R(document.getElementById('picEmpty')), t = [...document.querySelectorAll('#peRadios span')];
+              return { text: t.map((e) => e.textContent), note: document.querySelector('#peRadios small').textContent, rows: new Set(t.map((e) => Math.round(R(e).top))).size,
+                       inside: box.top >= pic.top && box.bottom <= pic.bottom && t.every((e) => R(e).left >= box.left && R(e).right <= box.right), side: document.documentElement.scrollWidth - innerWidth };
+            })()""")
+        check(
+            f'{w} px: "Connect your radio" names the radios and their firmware, whole and inside the picture; F4HWN v8 and the UV-K10 Pro are experimental',
+            r['text'] == ['UV-K1 F4HWN v7, v8', 'UV-K5 V3 F4HWN v7, v8', 'UV-K10 Pro F4HWN v8'] and 'experimental' in r['note'] and r['rows'] == rows and r['inside'] and r['side'] <= 0,
+            f'{r}',
+        )
+        await m.evaluate("document.getElementById('demoBtn').click()")
+        await linked(m)
+        await settled(m)
+        gone = await m.evaluate("document.getElementById('peRadios').offsetWidth")
+        check(f'{w} px: ... and not when a radio is there', gone == 0, f'{gone}')
+        await m.close()

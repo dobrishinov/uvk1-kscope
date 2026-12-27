@@ -78,6 +78,7 @@ function hoverTip() {
     f = freqAt(k),
     v = S.cur[k],
     nm = S.scan.kind === 'list' ? S.scan.names[k] || '' : nameOf(f),
+    no = S.scan.kind === 'list' ? [S.scan.mems[k]] : S.channels.filter((c) => Math.abs(c.freq - f) < 125).map((c) => c.index),
     off = loffNow();
   const lv =
     v === undefined || v === null
@@ -94,7 +95,14 @@ function hoverTip() {
       : '';
   showTip(
     h.ev,
-    `<b>${fmt(f)} MHz</b>${nm ? ' · <b>' + esc(nm) + '</b>' : ''} · ${lv}${ct ? '<br>' + ct : ''}${h.on === 'wf' ? '<br><span style="color:#b3c5ca">click: listen there</span>' : ''}`
+    `<b>${fmt(f)} MHz</b>${nm ? ' · <b>' + esc(nm) + '</b>' : ''}${
+      no.length
+        ? ` · <b style="color:var(--amber)">Ch ${no
+            .slice(0, 4)
+            .map((i) => i + 1)
+            .join(', ')}</b>`
+        : ''
+    } · ${lv}${ct ? '<br>' + ct : ''}${h.on === 'wf' ? '<br><span style="color:#b3c5ca">click: listen there</span>' : ''}`
   );
 }
 const overThr = (k) => {

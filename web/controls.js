@@ -27,6 +27,7 @@ const GUIDE = {
   title: 'The KScope guide',
   sub: 'what KScope does, simply',
   subjects: () => globalThis.KScopeGuide,
+  pics: globalThis.KScopeGuidePics,
   remember: 'kscope-guide-at',
   onclose: () => (S.guide = null)
 };

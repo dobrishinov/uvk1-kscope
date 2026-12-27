@@ -328,6 +328,7 @@ async def audio_out_to_the_computer(b):
     await m.evaluate('kscope.demo.adrop = 0.25')
     await m.wait_for_function("kscope.aud.clock.lost > 0 && /lost/.test(document.getElementById('audChip').textContent)", timeout=15000)
     await m.evaluate('kscope.demo.adrop = 0')
+    await m.wait_for_timeout(300)  # a loss is counted when the next frame comes: the last one, too
     await m.wait_for_function(
         "document.getElementById('audChip').textContent.replace(/ /g, '').includes(kscope.aud.clock.lost + 'lost') &&"
         " document.getElementById('aStats').textContent.replace(/ /g, '').includes(kscope.aud.clock.lost + 'of')",
@@ -679,7 +680,7 @@ async def audio_out_fits_the_top_bar(b):
         worst = await m.evaluate("""
             (() => {
               clearInterval(kscope.audT);
-              document.getElementById('connText').textContent = 'Radio App 1.0.0 · connected';
+              document.getElementById('connText').textContent = 'Radio App 1.0.2 · connected';
               document.getElementById('demoBtn').textContent = 'Disconnect';
               document.getElementById('audTxt').textContent = '66.1 kB/s · 12 345 lost';
               document.getElementById('aRecT').textContent = '59:59';
@@ -697,13 +698,16 @@ async def audio_out_fits_the_top_bar(b):
               return [document.documentElement.scrollWidth - innerWidth, clash, Math.round(dot.width), named];
             })()
             """)
-        out.append(f'{w} px: {r} {worst}')
-        ok = ok and r[0] <= r[1] and r[3] == 0 and r[4] and (r[2] == 56 if w > 900 else True)
+        lines = await m.evaluate("[...document.querySelectorAll('#aout .aout-g')].filter((g) => g.offsetWidth).map((g) => getComputedStyle(g, '::before').display !== 'none')")
+        if w > 900:
+            ok = ok and lines[0] == (w > 1240)  # the chips on a row of their own: no line before REC (seen by the owner)
+        out.append(f'{w} px: {r} {worst} lines {lines}')
+        ok = ok and r[0] <= r[1] and r[3] == 0 and r[4] and (r[2] == 56 if w > 1240 else 56 < r[2] <= 110 if w > 900 else True)
         ok = ok and worst[0] <= 0 and worst[1] == 0 and worst[2] == 10 and (worst[3] if w > 900 else True)
         await m.close()
     check(
-        'Audio Out on Computer in the top bar: one row of 56 px on a computer, a row of its own on a phone; nothing overlaps or runs off the side, also with a'
-        ' real radio\'s texts, lost samples and a recording; the headphones stand before it on a computer',
+        'Audio Out on Computer in the top bar: one row of 56 px on a computer, two from 901 to 1240 px (1.0.2: the kB/s and the battery on the second), a row of its own on a phone; nothing overlaps or runs off the side, also with a'
+        ' real radio\'s texts, lost samples and a recording; the headphones stand before it on a computer; the line before REC only where the chips are beside it',
         ok,
         '; '.join(out),
     )

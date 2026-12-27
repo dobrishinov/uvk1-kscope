@@ -855,6 +855,7 @@ function emptyState() {
       ? 'The radio is connected, KScope is not running on it: start it (F, 7). The page finds it by itself.'
       : 'Start KScope on the radio (F, 7), plug in the USB cable, then Connect radio. Or look around first with the made-up demo radio.';
   $('peBtns').classList.toggle('hidden', on || wait);
+  $('peRadios').classList.toggle('hidden', on || wait); /* the radios it is for: only while none is there */
   if (!S.scan || wait) $('sub').textContent = on ? 'choose what to scan' : wait ? 'KScope is not running on the radio' : 'connect a radio, or try without one';
 }
 let wfOff = null;

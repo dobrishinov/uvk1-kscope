@@ -19,7 +19,7 @@ P = {
         'KScope-PC - no computer yet',
         'waiting',
         [
-            (6, 5, 'The app is open. Nothing is measured until a computer is connected.', 'L'),
+            (6, 5, 'The app is open, its version after the name. Nothing is measured until a computer is connected.', 'L'),
             (5, 37, "The page's address: open it in Chrome or Edge on the computer, then press Connect there.", 'L'),
             BAT,
             (99, 57, 'EXIT leaves KScope-PC and returns to the radio.', 'R'),
@@ -29,7 +29,7 @@ P = {
         'KScope-PC - connected, nothing chosen',
         'connected',
         [
-            (53, 5, 'USB: the page is connected and talks to the app.', 'L'),
+            (60, 5, 'USB: the page is connected and talks to the app.', 'L'),
             (5, 14, 'The radio waits: what to scan is chosen on the page (Scan Range or Scan Channels).', 'L'),
             (99, 57, 'EXIT leaves KScope-PC and returns to the radio.', 'R'),
         ],
@@ -38,7 +38,7 @@ P = {
         'KScope-PC - scanning a range',
         'range',
         [
-            (53, 5, 'USB: connected and sweeping.', 'L'),
+            (60, 5, 'USB: connected and sweeping.', 'L'),
             (13, 17, 'The first frequency of the sweep.', 'L'),
             (13, 39, 'The last frequency. The level of every point goes to the page; the radio draws no spectrum itself.', 'L'),
             (5, 57, 'MENU pauses the sweep here on the radio, the same as Pause on the page.', 'L'),
@@ -50,7 +50,7 @@ P = {
         'KScope-PC - the sweep paused',
         'range_paused',
         [
-            (47, 5, 'PAUSED: the receiver stands still. Paused from the radio (MENU) or from the page - both show it.', 'L'),
+            (54, 5, 'PAUSED: the receiver stands still. Paused from the radio (MENU) or from the page - both show it.', 'L'),
             (5, 57, 'MENU again carries on from where it stopped.', 'L'),
             (99, 57, 'EXIT stops and leaves KScope-PC.', 'R'),
         ],
@@ -102,7 +102,7 @@ P = {
         'KScope-PC - listening, the sound on the computer',
         'listen_usb',
         [
-            (47, 5, 'The same LISTEN (or STAY), with Audio Out on Computer on the page.', 'L'),
+            (54, 5, 'The same LISTEN (or STAY), with Audio Out on Computer on the page.', 'L'),
             (5, 57, "The radio's speaker is quiet; the keys work as always.", 'L'),
             (100, 40, 'No level and no bar: while the sound goes over USB the screen is drawn once and stands still. The level is on the page.', 'R'),
         ],
@@ -121,7 +121,7 @@ P = {
         'KScope-PC - the FM station, the sweep paused',
         'fm_paused',
         [
-            (47, 5, 'PAUSED from the page: in its Audio view the sweep is paused by itself for a cleaner sound (a setting there).', 'L'),
+            (54, 5, 'PAUSED from the page: in its Audio view the sweep is paused by itself for a cleaner sound (a setting there).', 'L'),
             (5, 57, 'FM OFF here too: MENU turns the station off, the sweep stays paused.', 'L'),
             (103, 29, 'The station goes on playing.', 'R'),
         ],

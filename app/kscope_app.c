@@ -30,7 +30,7 @@ static void send(uint8_t type, const uint8_t *p, uint8_t n)
 }
 static void send_state(void)
 {
-    uint8_t p[17]; p[0] = g.mode; p[1] = g.paused; wr32(p + 2, g.listen_f); p[6] = g.level; p[7] = g.stay; p[8] = 101;  /* the version: 1.0.1 (its three digits; 1.0.0 was 100, 0.2.1 21) */
+    uint8_t p[17]; p[0] = g.mode; p[1] = g.paused; wr32(p + 2, g.listen_f); p[6] = g.level; p[7] = g.stay; p[8] = 102;  /* the version: 1.0.2 (its three digits; 1.0.0 was 100, 0.2.1 21) */
     p[15] = (uint8_t)g.fmf; p[16] = (uint8_t)(g.fmf >> 8);   /* the FM chip's station (0.1 MHz), 0: off */
     for (uint8_t i = 0; i < 3; i++) { const uint16_t r = g.mode == M_LISTEN ? A->bk_read((uint8_t)(0x68u + i)) : 0x8000u; p[9 + 2 * i] = (uint8_t)r; p[10 + 2 * i] = (uint8_t)(r >> 8); }   /* CTCSS / DCS: the page decodes them */
     send(R_STATE, p, 17);
@@ -77,11 +77,15 @@ static void fm_play(uint16_t f)                      /* the FM chip plays f (0.1
     if (!f) { if (g.fmf) { a->fm_exit(); g.path = 0; } }   /* fm_exit puts its input path back: ours is set at the next tune */
     else {
         for (uint8_t b = 0; b < 4u; b++) if (f >= a->fm_lo(b) && f <= a->fm_hi(b)) { g.fmb = b; break; }
-        if (g.fmf) { a->fm_mute(true); a->fm_set_freq(f, g.fmb); a->delay_ms(60); a->fm_mute(false); }   /* retune muted: no click */
+        uint32_t ms = 60u;
+        if (g.fmf) { a->fm_mute(true); a->fm_set_freq(f, g.fmb); }   /* retune muted: no click */
         else {
+            ms = 200u;                               /* from off the chip needs longer; and the main receiver's sound that waits in the page (0.15 s) ends before this one */
             a->fm_enter(f, g.fmb);                   /* the firmware opens the speaker with it */
             if ((g.acfg & (AUDIO_TOLD | AUDIO_SPK)) == AUDIO_TOLD) a->audio_path(false);   /* 0.20: Audio Out is Computer or Mute: closed again at once, not when the stream starts */
+            a->fm_mute(true);                        /* 1.0.2: it hisses while it tunes: the start is muted, too */
         }
+        a->delay_ms(ms); a->fm_mute(false);
     }
     g.fmf = f; g.dirty = 1; send_state();
 }
@@ -242,6 +246,37 @@ __attribute__((noinline)) static void run(uint8_t k)
     for (uint16_t i = *r; i; i--) *(uint32_t *)(b + *--r) += (uint32_t)b;   /* moved to where it runs */
     ((blob_t)((uintptr_t)(b + lib) | 1u))(A, G);
 }
+/* ---- the battery (1.0.2) ----
+ * While an app runs the firmware does not read the battery: the level on the screen stood, and nothing warned. So once a second the
+ * app reads it and tells the page (0x8A). With no stream: the firmware's own reading (it shows the mean of four).
+ * NEVER battery_sample() while the stream runs: it waits for the end-of-conversion flag with no way out, and the DMA takes that flag.
+ * There the ADC's inserted ("injected") conversion reads the battery's channel between two samples of the sound: the stream goes on,
+ * and the result has a register of its own. It is a bare number, so the volts are the firmware's last ones times raw / the first raw.
+ * It must not meet a sample of the sound: now and then the sampler stood then (tried on a radio, 23 December 2026). */
+#define ADC1_REG  ((volatile uint32_t *)0x40012400u)   /* [2] CR2, [15] JSQR, [16] JDR1 */
+#define TIM3_CNT  (*(volatile uint32_t *)0x40000424u)
+__attribute__((noinline)) static void battery(void)
+{
+    static uint16_t last;
+    volatile uint32_t *const adc = ADC1_REG;
+    if (g.pump && g.aidx == last) halt();            /* no sample for a second: the sampler stands. Stopped here, started anew by the main loop */
+    last = g.aidx;
+    if (!g.pump) A->battery_sample();
+    uint32_t v = *A->sys_battery_voltage;
+    if (g.pump) {
+        const uint32_t raw = adc[16];                /* the reading asked for a second ago */
+        adc[15] = 8u << 15;                          /* one conversion, the battery's channel */
+        for (uint32_t n = 1000u; n; n--) {           /* TIM3 starts a sample at 0; it takes 216 cycles, the next comes at 1250 (38.4k) or later */
+            __asm volatile("cpsid i");
+            if (TIM3_CNT - 300u < 400u) { adc[2] |= 0x20F000u; n = 1u; }   /* JSWSTART, JEXTTRIG, JEXTSEL software */
+            __asm volatile("cpsie i");
+        }
+        if (!g.bat0) g.bat0 = 1u;                    /* what the register held before is another stream's */
+        else if (raw) { if (g.bat0 == 1u) g.bat0 = (uint16_t)raw; v = (uint32_t)A->uidivmod(v * raw, g.bat0); }
+    }
+    const uint32_t p = *(const uint8_t *)A->sys_battery_type | v << 8 | (uint32_t)A->sys_battery_percent(v) << 24;   /* the per cent by the firmware's own curve: each radio and battery has its own */
+    if (g.host) send(R_BATTERY, (const uint8_t *)&p, 4);
+}
 /* ---- the radio's own screen ---- */
 __attribute__((noinline)) static void draw(void)
 {
@@ -298,7 +333,8 @@ void app_main(const app_api_t *api)
             }
         }
         if (g.dirty || (!g.pump && now - g.drawn >= 500u)) draw();   /* while the audio streams the screen stands: only a change draws */
-        if (!g.pump && (g.acfg & AUDIO_ON) && (g.mode == M_LISTEN || g.fmf)) run(B_AUDIO);   /* something to hear, and the page wants it: the stream starts (again) */
+        { static uint32_t t; if (now - t >= 1000u) { t = now; battery(); } }
+        if (!g.pump && (g.acfg & AUDIO_ON) && (g.mode == M_LISTEN || g.fmf)) { g.bat0 = 0; for (uint8_t i = 4; i; i--) A->battery_sample(); run(B_AUDIO); }   /* something to hear, and the page wants it: the stream starts (again) */
     }
     if (g.mode == M_LISTEN) listen_off();
     api->audio_path(false);

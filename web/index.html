@@ -47,12 +47,13 @@
 </svg>
 
 <header class="top">
-  <div class="logo"><svg class="lg" viewBox="3 7 26 21" aria-hidden="true"><path d="M4 22h4l3-12 4 16 3-9 2 5h8"/></svg>K<b>Scope</b></div>
+  <div class="logo"><svg class="lg" viewBox="2.5 6 27 24" aria-hidden="true"><path d="M4 22h4l3-12 4 16 3-9 2 5h8"/></svg>K<b>Scope</b><span class="ver" id="pageVer" title="The page's version; the radio app has its own, beside the connection">1.0.2</span></div>
   <div class="pill" id="conn"><span class="dot off" id="connDot"></span><span id="connText">not connected</span></div>
   <button class="btn accent" id="connect" title="Connect: choose the radio's USB serial port (KScope must be running on the radio). Disconnect: let the port go">Connect radio</button>
   <button class="btn" id="demoBtn" title="A made-up radio inside the page, to try KScope without a radio">Try without a radio</button>
   <span class="sp"></span>
   <span class="chips2"><span class="chip" id="audChip" title="The radio's sound over USB: how much comes, and how many samples were lost on the way. The rest is in the settings, under USB audio"><svg class="ic"><use href="#i-usb"/></svg><span class="ctx" id="audTxt"></span></span></span>
+  <span class="chip" id="batChip"></span>
   <div class="aout" id="aout"><span class="aout-g" id="aRecG"><button class="icon-btn" id="aRec" title="Record what comes from the radio as a WAV file (as it came: the volume, the voice filter and the squelch are not in it). Again: stop and save"><span class="recdot"></span><span class="rectxt">REC</span><span id="aRecT"></span></button></span><label class="aout-g" id="aVolG" title="How loud this computer plays it. The middle: as it comes from the radio"><span class="aout-l" aria-label="Volume"><svg class="ic"><use href="#i-vol"/></svg></span><input type="range" id="aVol" min="0" max="100" value="50"></label><span class="aout-g"><span class="aout-l" id="aoutL" aria-label="Audio Out"><svg class="ic"><use href="#i-head"/></svg></span><div class="seg small" id="snd"><button data-v="radio" class="on">Radio</button><button data-v="pc">Computer</button><button data-v="mute">Mute</button></div></span></div>
   <button class="icon-btn" id="guideBtn" title="The KScope guide: what everything does, simply" aria-label="The KScope guide"><svg class="ic"><use href="#i-book"/></svg></button>
   <div class="menuwrap"><button class="icon-btn" id="menuBtn" title="Settings and the demo" aria-haspopup="true"><svg class="ic"><use href="#i-gear"/></svg></button>
@@ -82,7 +83,7 @@
       <div class="msep"></div>
       <a class="mrow" id="appRow" href="KScope-PC.app" download="KScope-PC.app" title="The app for the radio that goes with this page, kept with it (no internet needed): put it on the radio with UV Studio"><svg class="ic"><use href="#i-down"/></svg> Download the radio app<span class="mver" id="appVer"></span></a>
       <button class="mrow" id="guideRow" title="What everything on the page and on the radio does, simply"><svg class="ic"><use href="#i-book"/></svg> The KScope guide</button>
-      <div class="mfoot"><span id="verText">KScope Page 1.0.1</span><span class="mlinks"><a href="https://github.com/dobrishinov/uvk1-kscope/releases/latest" target="_blank" rel="noopener" title="Every version, each with its KScope-PC.app, on GitHub">Releases</a> · <a href="https://github.com/dobrishinov/uvk1-kscope" target="_blank" rel="noopener">GitHub</a></span></div>
+      <div class="mfoot"><span id="verText">KScope Page 1.0.2</span><span class="mlinks"><a href="https://github.com/dobrishinov/uvk1-kscope/releases/latest" target="_blank" rel="noopener" title="Every version, each with its KScope-PC.app, on GitHub">Releases</a> · <a href="https://github.com/dobrishinov/uvk1-kscope" target="_blank" rel="noopener">GitHub</a></span></div>
     </div></div>
 </header>
 
@@ -92,7 +93,7 @@
       <div class="pichead"><span class="pleft"><span class="ptitle" id="specTitle">Spectrum</span><span class="seg small" id="specView"><button data-v="rf" class="on" title="The band: what the radio sweeps">RF</button><button data-v="audio" class="hastip off" aria-disabled="true">Audio</button></span></span><span class="psub" id="sub">connect a radio, or try without one</span><span class="psub" id="subA"></span><span class="sp"></span>
         <span class="tools hist"><button class="icon2" id="back" title="Undo the last zoom (back to the range before)" disabled><svg class="ic"><use href="#i-undo"/></svg></button><button class="icon2" id="fwd" title="Redo the zoom you undid" disabled><svg class="ic"><use href="#i-redo"/></svg></button><button class="icon2" id="freeze" title="Freeze the picture to look at it (the radio carries on and the activity list fills). Again: live"><svg class="ic"><use href="#i-freeze"/></svg></button><button class="icon2" id="clearPic" title="Clear the picture: the peaks, the waterfall and the scale (automatic again); the sweep goes on"><svg class="ic"><use href="#i-trash"/></svg></button><button class="icon2" id="helpBtn" title="Mouse and keys"><svg class="ic"><use href="#i-help"/></svg></button></span></div>
       <div class="pic" id="pic"><canvas id="spec" height="300"></canvas><canvas id="wf" height="280"></canvas><canvas id="aspec" class="av"></canvas><canvas id="awf" class="av"></canvas><div class="wfcur hidden" id="wfCur"></div><div class="swsplit" id="swSplit" title="Drag: the spectrum taller or shorter, the waterfall the rest (double click: back)"></div>
-        <div class="picempty hidden" id="picEmpty"><div class="pe-box"><div class="pe-t" id="peTitle">Connect your radio</div><div class="pe-s" id="peSub">Start KScope on the radio (F, 7), plug in the USB cable, then Connect radio. Or try the made-up demo radio first.</div>
+        <div class="picempty hidden" id="picEmpty"><div class="pe-box"><div class="pe-t" id="peTitle">Connect your radio</div><div class="pe-r" id="peRadios"><span><b>UV-K1</b> F4HWN v7, v8</span><span><b>UV-K5 V3</b> F4HWN v7, v8</span><span><b>UV-K10 Pro</b> F4HWN v8</span><small>F4HWN v8 and the UV-K10 Pro are experimental for now</small></div><div class="pe-s" id="peSub">Start KScope on the radio (F, 7), plug in the USB cable, then Connect radio. Or try the made-up demo radio first.</div>
           <div class="pe-b" id="peBtns"><button class="btn accent" id="peConnect">Connect radio</button><button class="btn" id="peDemo">Try without a radio</button></div></div></div>
         <div class="tip" id="tip"></div></div>
       <div class="wfnote"><span class="wfl"><label class="wfc" title="How many dB the waterfall's colours cover. To the right fewer: weak signals stand out (the noise is brighter too). To the left more: only the strong ones are bright. A double click: the middle. Only the picture changes, not the stops"><span>Contrast</span><input type="range" id="wfCon" min="0" max="100" step="5" value="50"></label></span><small class="hint">click: listen · drag across: zoom · wheel: zoom · right click: center · ? for more</small><small class="hint" id="hintA">the sound as it comes from the radio · the dB scale on the left: drag, wheel</small><small id="wfSubA">newest on top · the last 18 s</small><small class="wfr"><span id="sweepInfo" title="How much a sweep measures and how fast"></span><span id="wfSub">newest on top</span></small></div>
@@ -231,6 +232,7 @@
 <script src="protocol.js"></script>
 <script src="demo.js"></script>
 <script src="usbaudio.js"></script>
+<script src="battery.js"></script>
 <script src="guide.js"></script>
 <script src="guide-text.js"></script>
 <script src="core.js"></script>

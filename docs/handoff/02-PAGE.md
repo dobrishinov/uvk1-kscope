@@ -1,7 +1,7 @@
 # KScope handoff, part 2: the page's code
 
 `web/`: `index.html`, `kscope.css`, `protocol.js` (building and reading frames), `demo.js` (a made-up radio
-that answers the protocol), `usbaudio.js` (the sound's sample clock and player), `guide.js` and `guide-text.js` (the guide) and the page's script in eleven parts. No build step: open `web/index.html` or serve
+that answers the protocol), `usbaudio.js` (the sound's sample clock and player), `battery.js` (the radio's battery in the bar, its notice; 1.0.2), `guide.js` and `guide-text.js` (the guide) and the page's script in eleven parts. No build step: open `web/index.html` or serve
 the folder. `tools/bundle.py` makes the one-file page from whatever scripts `index.html` loads.
 
 ## The eleven parts

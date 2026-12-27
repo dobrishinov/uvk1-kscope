@@ -4,9 +4,14 @@ The full reasoning is in `../AUDIT.md`. This is the order.
 
 ## Waiting for the owner
 
-- **1.0.1: page 1.0.1 / KScope-PC 1.0.1 (16 December 2026): not tried on a radio yet.** The 8.33k step (issue #3 by Erik, PR #4 by
-  kanalia7355: done here exactly, 25/3 kHz, not 8.330) and Mode Auto's AM on the radio's own stops in the airband (issue #2 by Erik).
-  Rows A46 - A48 of `../TESTING.md`. Then the replies on issues #2 and #3 and on PR #4 (not merged: 1.0.1 has it).
+- **1.0.2: page 1.0.2 / KScope-PC 1.0.2 (23 December 2026), his to publish.** The battery's code ran two hours on his radio as a test
+  build; an app of 7802 bytes was on his radio, and Main to the FM receiver has no hiss there; the final one (the per cent sent, too) he has yet to
+  put on. It also runs on his UV-K10 Pro with F4HWN v8: UV Studio installed the same file. F4HWN v8 has a new app file format (header 2),
+  v7 takes only the old one (header 1): `KScope-PC.app` stays in the old one, which UV Studio puts on both. UV-K1 with v8: not tried.
+  When both are tried through, take "experimental" away: `peRadios` in `web/index.html`, the README, the manuals, the guide (EN and BG). Rows A49 - A56 of `../TESTING.md` as
+  he goes; the page's larger port buffer is not proven on a radio (he saw 9342 samples lost once). Then the replies on
+  #13 (Paolo; he was told STATE, it became a frame of its own, 0x8A), and #5 - #11 closed.
+- 1.0.1 (16 December 2026) is published; Erik's airband channels: #2 and #3 are closed.
 
 - **1.0.0: page 1.0.0 / KScope-PC 1.0.0 (made as 0.8.0 / 0.2.1; 12 December 2026): the first public version, his to publish.** `../RELEASE.md` has the steps: the
   repository, the About text, Pages, the tag and the Release with `KScope-PC.app`. Then, on the real address: does the browser offer
@@ -84,6 +89,9 @@ Each step is a version of its own, tried on the radio before the next.
   `rx_frequency` and `name` only; `app_mr_channel_t` is 16 bytes with one spare byte, where the modulation (FM / AM / USB) could go.
   With it, a channel scan could listen in each channel's own mode (an AM channel outside 108 - 137 MHz plays as FM now, with Mode
   Auto). Until then: Mode AM by hand, or Mode Auto in the airband (1.0.1). A per-channel mode set on the page was not chosen.
+  **Asked of F4HWN's author** (December 2026, tracked in issue #12): the modulation through the API (the spare byte of
+  `app_mr_channel_t` is padding, so an ABI change, or a new `APP_MR_*` operation), or whether `sys_storage_read` may read the channel
+  records: their layout is not part of the app API, so KScope does not rely on it without his word.
 
 - The FM receiver drops at each sweep when a range goes past 840 MHz.
 - "With 512 points the step goes back to 50k": likely the fault fixed in 0.60 (the step was set again from Points at every load). To confirm with the owner.

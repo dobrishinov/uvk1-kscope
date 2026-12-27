@@ -47,15 +47,18 @@ async function connect() {
   } // the chooser was closed
   await openPort(port, false);
 }
+// bufferSize: what the browser holds until the page reads it. Its own is 255 bytes, 4 ms of the sound at 38.4k: a page busy for longer (a
+// redraw, another tab) made the radio wait, and the radio holds 11 ms. 64 KB is a second (1.0.2)
+const PORT_OPEN = { baudRate: 38400, bufferSize: 65536 };
 async function openPort(port, again) {
   if (S.port) await closePort();
   try {
-    await port.open({ baudRate: 38400 });
+    await port.open(PORT_OPEN);
   } catch (e) {
     if (e.name === 'InvalidStateError') {
       try {
         await port.close();
-        await port.open({ baudRate: 38400 });
+        await port.open(PORT_OPEN);
       } catch (e2) {
         if (!again) openFailed(e2);
         return;
@@ -70,6 +73,7 @@ async function openPort(port, again) {
   S.channels = [];
   S.listed = false;
   S.info = null;
+  S.updTold = undefined;
   S.miss = 0;
   S.wantPort = true;
   setConn(true, 'connected: start KScope on the radio');
@@ -96,6 +100,12 @@ function appUp() {
     return;
   } /* one app version, no paths for older ones */
   stepInfo(); /* 8.33k greyed with a radio app older than 1.0.1 */
+  if (updApp() && S.updTold !== S.info.version) {
+    S.updTold = S.info.version; /* once for each time the radio, or its app, comes */
+    toast(
+      `The radio has KScope-PC ${S.info.version}; this page carries ${APP}. New in it: ${APP_NEWS}. Put it on the radio when you can: Settings, Download the radio app.`
+    );
+  }
   if (S.port) {
     if (!S.listed) write(P.cmd.channels());
     sendRule();
@@ -118,6 +128,8 @@ function appUp() {
 function appGone() {
   // no answer to three HELLOs: KScope is not running on the radio (left with EXIT, or the radio just came on)
   S.info = null;
+  S.updTold = undefined;
+  onBattery(null);
   S.miss = 0;
   S.state = { mode: 'idle' };
   setConn(true, 'connected: start KScope on the radio');
@@ -239,12 +251,16 @@ function startDemo(on) {
       S.demo.close();
     }
     S.demo = null;
+    S.info = null;
     S.channels = [];
     renderChannels();
     setConn(false, 'not connected');
     return;
   }
-  S.demo = new globalThis.KScopeDemo.DemoPort((b) => parser.push(b));
+  const demo = new globalThis.KScopeDemo.DemoPort((b) => {
+    if (S.demo === demo) parser.push(b);
+  }); /* what it still says after Stop demo is not a radio's */
+  S.demo = demo;
   S.channels = [];
   setConn(true, 'demo radio (made up)');
   write(P.cmd.hello());
@@ -267,16 +283,20 @@ const APP_MIN = '1.0.0'; /* the oldest radio app this page works with. The first
 const major = (v) => Number(String(v || '0').split('.')[0]);
 const newApp = () => !!S.info && !S.demo && major(S.info.version) > major(PAGE); /* a radio app made for a newer page */
 const oldApp = () => !!S.info && !S.demo && (!verAtLeast(S.info.version, APP_MIN) || major(S.info.version) !== major(PAGE));
+const updApp = () => !!S.info && !S.demo && !oldApp() && !newApp() && !verAtLeast(S.info.version, APP); /* it works, but the page carries a newer one */
 const no833 = () => !!S.info && !S.demo && !verAtLeast(S.info.version, '1.0.1'); /* the step 8.33k: the radio app sweeps it from 1.0.1 */
 const linked = () => !!(S.demo || (S.port && S.info && !oldApp())); /* a radio with KScope running on it (or the demo) */
 function setConn(on, text) {
   $('connDot').classList.toggle('off', !on);
   $('connText').textContent = text;
+  if (on && updApp()) $('connText').innerHTML = `Radio App ${esc(S.info.version)} · <span class="upd">${APP} available</span>`;
+  $('pageVer').textContent = PAGE;
   $('verText').textContent =
     `KScope Page ${PAGE}` +
     (S.info && !S.demo && S.info.version ? ` · Radio App ${S.info.version}` : ''); /* the two versions in one place, each with its name (the menu's foot) */
   $('go').disabled = !on || !linked();
   if (!on) {
+    onBattery(null);
     S.scan = null;
     S.state = { mode: 'idle' };
   }

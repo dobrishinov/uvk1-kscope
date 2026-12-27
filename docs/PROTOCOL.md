@@ -44,6 +44,7 @@ Every frame, both ways: `AB CD type len payload[len] sum`, where `sum` is the 8-
 | 86 | END | - (the end of the channels) |
 | 87 | LISTNAME | u8 list (1-24), 4 chars name - sent before END for every scan list that has a name |
 | 89 | FMCH | u8 first, 24 × u16: the radio's saved FM stations, two frames (0 and 24) |
+| 8A | BATTERY | u8 battery type set on the radio (0 1600, 1 2200, 2 3500, 3 1400, 4 2500 mAh, 5 the UV-K10 Pro's 2600), u16 volts in 10 mV steps (little-endian: 795 is 7.95 V), u8 per cent, as the radio's own firmware counts it for that battery - app 1.0.2, once a second in every mode, also while the sound streams. Take the per cent from here: the curves are the firmware's and differ from radio to radio. A new frame, not more bytes in STATE: the page takes a STATE that comes unasked for news of the radio. Clients that do not know it leave it out |
 | 88 | SKIPPED | u32 frequency - whenever a station is skipped, by SKIP or by F on the radio, so the page can list it |
 
 ### The sound's frames (0.19)

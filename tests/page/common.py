@@ -26,6 +26,7 @@ THEMES = {
     'noradio': 'no radio: the line at rest, the pale cards, the pale picture',
     'audio': "the radio's sound on this computer: Audio Out, its settings, what came and what was lost, a recording, the radio away and back",
     'guide': 'the guide: the book button and the menu row, the subject read last, every subject, the search, Esc and outside and X, the keys kept, a phone',
+    'battery': "the radio's battery in the bar at every width, its colours and its one notice; an older radio app, the page's version, the mode's tag, the channel's number",
     'install': 'first load as a new visitor gets it (the defaults, Start on connect), the manifest, the service worker, the page with no internet',
 }
 

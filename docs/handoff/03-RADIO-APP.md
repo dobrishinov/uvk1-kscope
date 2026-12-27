@@ -12,12 +12,12 @@ commands) and `audio_blob.c` (the USB audio) - `gen_assets.py`, `build.sh`, `sdk
 `bash app/build.sh` needs `arm-none-eabi-gcc` (13.2) and Python 3. It prints the size:
 
 ```
-KScope-PC.app 1.0.1: 3928 of 4096 B used (168 free), 3794 B of assets
+KScope-PC.app 1.0.2: 4024 of 4096 B used (72 free), 3726 B of assets
 ```
 
 The overlay is 4096 bytes and the link fails over it. The assets are 3840 bytes at most (`pack_app.py` refuses more).
-The version is in two places: `APP_VER` in `build.sh` (the text UV Studio and the radio show: "1.0.0") and the byte in `send_state`
-(`p[8] = 100`). The page reads that byte as three digits (100: 1.0.0; 21: 0.2.1, 20: 0.2.0, 19: 0.1.9). The next app is byte 101, "1.0.1".
+The version is in two places (`gen_assets.py` takes the first for the radio's top line too, since 1.0.2): `APP_VER` in `build.sh` (the text UV Studio and the radio show: "1.0.0") and the byte in `send_state`
+(`p[8] = 102`). The page reads that byte as three digits (102: 1.0.2; 21: 0.2.1, 20: 0.2.0, 19: 0.1.9). The next app is byte 103, "1.0.3".
 1.0.0 is 0.2.1's code with the version and the channel scan of every ticked channel (below, and `docs/PROTOCOL.md`: LIST_START, THR). After a build: `cp app/KScope-PC.app web/` and `APP` in `web/core.js` (the page
 carries it; the workflow checks it). `../RELEASE.md`, "The versions": the first number is shared with the page.
 
@@ -66,14 +66,37 @@ Three things are short, and each was measured in the emulator (`tests/fuzz_kscop
 
 | | Has | Used | Note |
 |---|---|---|---|
-| The overlay (code) | 4096 | 3928 | 0.18 had 32 free; 0.19 moved the rare commands into a blob; 0.2.1: 288 free; 1.0.0 (all 1024 channels, two passes): 224 free; 1.0.1 (8.33k, Auto AM on its own stops): 168 free |
-| The assets | 3840 | 3794 | 1.0.0: the commands' blob reads the ticked channels in the sweep's order for an Unskip (+124); 46 free. Before: the texts, the helper library (816), four screens, the commands (724), the audio (1048). 0.20 took the USB AUDIO texts out: 148 bytes back; 0.2.0 added FM OFF: 20; 0.2.1's shorter FM line gave 4 back, its start mark took 16 (the audio blob sets the arena: 1082) |
-| The stack | 4092 at launch | least left 1084 (1.0.0; 324 with 0.2.1, 340 with 0.2.0) | the firmware wants 240 kept. The state `st_t` is about 2.7 KiB of it: the channels' thresholds 1024 (the table of 256 frequencies, 1536, went in 1.0.0), the arena 1070 |
+| The overlay (code) | 4096 | 4024 | 0.18 had 32 free; 0.19 moved the rare commands into a blob; 0.2.1: 288 free; 1.0.0 (all 1024 channels, two passes): 224 free; 1.0.1 (8.33k, Auto AM on its own stops): 168 free; 1.0.2 (the battery; it went in only with `st_t` put in order: bytes, u16, u32, arrays, which gave about 150 bytes back): 72 free |
+| The assets | 3840 | 3726 | 1.0.2: the blobs got shorter with `st_t`'s new order; 114 free. 1.0.0: the commands' blob reads the ticked channels in the sweep's order for an Unskip (+124); 46 free. Before: the texts, the helper library (816), four screens, the commands (724), the audio (1048). 0.20 took the USB AUDIO texts out: 148 bytes back; 0.2.0 added FM OFF: 20; 0.2.1's shorter FM line gave 4 back, its start mark took 16 (the audio blob sets the arena: 1082) |
+| The stack | 4092 at launch | least left 1068 (1.0.2; 1084 with 1.0.0, 324 with 0.2.1, 340 with 0.2.0) | the firmware wants 240 kept. The state `st_t` is about 2.7 KiB of it: the channels' thresholds 1024 (the table of 256 frequencies, 1536, went in 1.0.0), the arena 1070 |
 
-- The order of the fields in `st_t` (`kscope.h`) matters: the first fields have short offsets. In 0.16 a new byte in the
+- The order of the fields in `st_t` (`kscope.h`) matters: the first fields have short offsets. Since 1.0.2: bytes, u16, u32, then the arrays. In 0.16 a new byte in the
   first line cost 36 bytes more than the same byte at the end. What only blobs use is at the end.
 - The compiler flags in `build.sh` were chosen for size, one by one. Do not tidy them.
 - A blob that grows over the arena makes the arena grow (`BLOB_MAX`) and the stack shrink: watch the fuzz test's number.
+
+## The battery (1.0.2)
+
+While an app runs the firmware's main loop does not, so nobody reads the battery: `draw_battery()` drew the level of the moment the
+app started, and there was no warning (issue #13: a radio ran down to 5.3 V in a day). `battery()` in `kscope_app.c` runs once a
+second and sends 0x8A (`docs/PROTOCOL.md`).
+
+- **No stream:** `battery_sample()`, the firmware's own. It changes one of four readings and shows their mean.
+- **While the sound streams, NEVER `battery_sample()`:** `BOARD_ADC_GetBatteryInfo()` waits for the end-of-conversion flag with no
+  way out, and the stream's DMA takes that flag: the app would hang. Stopping the stream for it (tried, 20 ms) is heard on music.
+- So there the ADC's **inserted ("injected") conversion** reads channel 8: `JSQR = 8 << 15`, then `CR2 |= 0x20F000` (JSWSTART, JEXTTRIG,
+  JEXTSEL 111), the result in `JDR1`, read a second later. It has no DMA, so it does not get into the sound. A reading takes 4.5 us
+  (41.5 + 12.5 cycles of 12 MHz), the time between two samples is 26 us at 38.4k.
+- It is a bare number. The firmware's calibration is not in the app API, so: four `battery_sample()` before the stream starts give
+  the volts V0, the first inserted number of the stream is R0, and then V = V0 x R / R0. On his radio: 2284 at 7.77 V and 2443 at
+  8.31 V, both 7 % up. The first two calls after a start have no number yet and send V0; a number of 0 is no number (else 0.00 V).
+- **It must not meet a sample.** The first build started it at any moment: now and then, minutes apart, the sound stopped until the
+  page asked for it again (1.5 s). Since it starts only with `TIM3_CNT` 300 - 700 (a sample is under way for the first 216 cycles),
+  with the interrupts off between the look and the start: two hours, 7102 readings, no stop. That the meeting was the cause is the
+  likely reading of it, not proved. A watch stays: no sample for a second, and the stream is started anew.
+- **The per cent goes with it** (`sys_battery_percent`, the firmware's `BATTERY_VoltsToPercent`). The page made it itself from v7's curves at first:
+  on a UV-K10 Pro with F4HWN v8, whose battery has a type and a curve of its own, it said 25 % where the radio said 42 % (7.60 V).
+- The bench has no inserted conversion: `tests/test_audio.js` models it from the chip's header.
 
 ## The blobs and the arena (0.19)
 

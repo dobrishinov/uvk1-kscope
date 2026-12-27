@@ -3,6 +3,51 @@
 Versions have three numbers from 0.8.0 / 0.2.0 on. The entries below them keep the names they were made under: page 0.74 is 0.7.4,
 app 0.20 is 0.2.0, 0.19 is 0.1.9, 0.18 is 0.1.8.
 
+## KScope 1.0.2 (page 1.0.2, radio app KScope-PC 1.0.2): the radio's battery
+
+- **The battery is read all the time** (issue #13, reported by goopaga, Paolo IU4MJW, thank you). KScope-PC drew the battery on the
+  radio's screen but never took a new reading, and while an app runs the firmware takes none either: the screen showed for a day what
+  it had read at the start, and the radio ran down with no warning. Now the radio app reads it once a second. While the sound goes to
+  the computer it does so between two samples of the sound, with the ADC's inserted conversion: the sound does not stop for it. Tried on
+  the owner's UV-K1 as a test build: two hours at 38.4 kHz, 7102 readings, no stop. While the sound streams the radio's screen stands
+  (a redraw would cut the sound), so there the page is the one to look at.
+- **The battery on the page:** `73 % · 7.95 V` in the top bar, at every width (on a row of its own where there is no room). Amber from
+  20 %, red from 5 % with one notice, which stays until it is closed; a new one only after the battery was over 10 %. The per cent is
+  the radio's own, made by its firmware for the battery type set on it, so it follows the radio's screen on every radio. Nothing in the bar moves when the numbers change.
+- **A new frame in the protocol, BATTERY (0x8A):** the battery type, the volts and the per cent, once a second, for programs of others too
+  (`docs/PROTOCOL.md`). STATE is as it was.
+- **An older radio app says so** (#5): "Radio App 1.0.1 · 1.0.2 available" in the top bar and one note with what is new and where to
+  get it, each time the radio comes or another app is started on it, with no reload. Nothing is blocked.
+- **The mode it listens in** (#6): `AM · Auto` or `FM · Auto` in the top card is what Mode Auto took; `AM`, `FM`, `USB` alone is chosen by
+  hand.
+- **The page's version beside its name** (#7), small, up at the name's end, on a phone too (and in the settings' foot, as before). The icon before
+  the name is a little smaller, and to 900 px the name stands without it.
+- **The radio app's version on the radio's screen** (#9): `KSCOPE 1.0.2` at the top left. The word in the middle (USB, PAUSED, LISTEN, STAY) moved
+  three pixels to the right, and touches neither the version nor the battery, also at 100 % or with the battery in volts.
+- **The channel's number in the tip** (#8): `Ch 10` after the name, as in the channel list and as `CH-0010` on the radio; in a range all
+  the channels on that frequency.
+- **From Main to the FM receiver without the hiss** (Audio Out: Computer; heard on the owner's radio, and gone there with this app). The FM chip was heard from the moment it
+  was turned on, while it still tuned. It is muted for its first 200 ms now, as it already was (60 ms) from one station to another.
+- **More room for the sound on the computer.** The page opened the port with the browser's own buffer, 255 bytes, 4 ms of the sound at
+  38.4k, and the radio holds only 11 ms: a page busy for longer could make the radio wait and lose samples. It now asks for 64 KB, about a
+  second. Not yet measured with a radio: the count of lost samples in the top bar tells.
+- **The cable: USB-C to USB-C works on computers, too** (tried by the owner). 1.0.1's documents and guide said that it does not. The radio does not
+  charge over it, the noise of the 5 V line is not there, and on a phone it may not work; the ordinary USB-C to USB-A cable stays the
+  recommended one. A new picture, `docs/images/usb-cables.svg`, in place of `usb-cable-a.svg`, and the three cables drawn in the page's guide
+  (Getting started, What you need).
+- **F4HWN v8 and the UV-K10 Pro: experimental.** F4HWN v8 came out on 22 December 2026. The same `KScope-PC.app`, installed with UV Studio,
+  runs on the owner's UV-K10 Pro with v8; the UV-K1 with v8 is not tried yet. "Connect your radio" on the page names the radios and their
+  firmware, and says what is experimental.
+- **"not connected"** stands on the middle of its bubble (#10: with no capitals it looked low).
+- **Step on a small screen** (up to 620 px) is as wide as the card (#11); how many points it makes stands at the right of its name.
+- Between 901 and 1240 px with Audio Out: Computer the top bar has two rows: the kB/s and the battery are on the second.
+  No line before REC there: nothing on its left to part it from.
+- The radio app needs F4HWN's system information service (`--require sysinfo`), which its Fusion edition - the one with apps - has. 4024 of
+  4096 bytes of code (72 free), assets 3726 of 3840, least stack 1068 bytes. Its byte in STATE is 102. The fields of `st_t` were put in order
+  of size: that made the room.
+- Tests: the battery in the bench (with and without the sound, at the three rates, each reading between two samples, a reading of 0, a
+  sampler that stands); the FM chip's start (muted, let through, first sent); the top line of its screen; a page theme `battery`; sixteen new planted faults.
+
 ## KScope 1.0.1 (page 1.0.1, radio app KScope-PC 1.0.1): 8.33 kHz for the airband, AM on the radio's own stops
 
 - **The step 8.33k** (issue #3, asked by ErikS-web; PR #4 by kanalia7355 showed the way, thank you). It is the airband's channel
@@ -23,9 +68,9 @@ app 0.20 is 0.2.0, 0.19 is 0.1.9, 0.18 is 0.1.8.
 - The channels' search box: "Find: name or frequency" sat about 1 px low; now on the magnifier's line (seen by the owner).
 - `.gitignore`: `Thumbs.db` (as on GitHub).
 - **The cable, said plainly** in the README, the manual (EN and BG), the guide and the release checklist: an ordinary USB-C to USB-A
-  data cable, not the Kenwood two-pin programming cable (K1); KScope talks to the radio only over USB-C. A USB-C to USB-C
-  cable does not work: a phone or a USB-C-only computer needs a USB-C to USB-A adapter (OTG). A picture of both:
-  `docs/images/usb-cable-a.svg` (the owner's).
+  data cable, not the Kenwood two-pin programming cable (K1); KScope talks to the radio only over USB-C. A phone or a
+  USB-C-only computer needs a USB-C to USB-A adapter (OTG). A picture of both (the owner's). It was said here that a USB-C to USB-C cable
+  does not work: that was wrong, see 1.0.2.
 - The radio app: 3928 of 4096 bytes of code (168 free), assets unchanged, least stack 1084 bytes. Its byte in STATE is 101.
 - Tests: the app's 8.33k points and its AM on a stop in the bench (both fail with 1.0.0's code); a page block for 8.33k (offered,
   never from Points, Air, the exact points, tuning, greyed with 1.0.0, kept over a reload, a phone, the narrowest rail); 7 new faults.

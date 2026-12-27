@@ -12,6 +12,9 @@ async def narrowest_controls_with_a_wide_font(b):
     await q.evaluate("document.documentElement.style.setProperty('--rw', '370px'); window.dispatchEvent(new Event('resize'))")
     await q.click('#demoBtn')
     await linked(q)
+    st = await q.evaluate("""() => { const g = document.getElementById('step'); g.style.letterSpacing = '.09em'; fitStep();
+        const r = [parseFloat(getComputedStyle(g).fontSize), [...g.children].every((x) => x.scrollWidth <= x.clientWidth)]; g.style.letterSpacing = ''; fitStep(); return r; }""")
+    check("the Step grid's words too wide for a narrow rail: a size or two smaller, each whole in its button", st[0] < 13 and st[1], f'{st}')
     await q.click('#bands button[data-r="88,108"]')
     await q.click('#go')
     await warmed(q)

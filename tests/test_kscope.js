@@ -56,7 +56,7 @@ const gpioStart = R.regs[0x33];
 run(1200);
 send(1); run(300);
 const st0 = frames(host, 0x84)[0];
-check('HELLO: a STATE with the version (1.0.1: the byte 101), the tone registers and the FM player', st0 && st0.p.length === 17 && st0.p[8] === 101, st0 && `version byte ${st0.p[8]}`);
+check('HELLO: a STATE with the version (1.0.2: the byte 102), the tone registers and the FM player', st0 && st0.p.length === 17 && st0.p[8] === 102, st0 && `version byte ${st0.p[8]}`);
 snap(R, 'KScope: connected, nothing chosen yet');
 send(6); run(1500);
 const ch = frames(host, 0x83);

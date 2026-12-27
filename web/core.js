@@ -105,6 +105,7 @@ const S = {
   audAsk: undefined, // when the radio was last told where the sound goes
   gate: undefined, // the squelch of the sound on this computer: open (true) or closed
   gateT: undefined, // when the level was last over the threshold while Audio Out is Computer
+  updTold: undefined, // the version of an older radio app that was told about already (once for each connection)
   avPaused: undefined, // the page paused the sweep for the Audio view (the FM radio plays): it starts it again
   avPauseT: undefined, // when it did
   avKeep: undefined, // Resume was pressed meanwhile: the sweep is left running until the view changes
@@ -151,8 +152,10 @@ const S = {
 };
 const fmt = (f) => (f / 100000).toFixed(5).replace(/0{1,2}$/, ''),
   MHz = (s) => Math.round(parseFloat(String(s).replace(',', '.')) * 100000);
-const PAGE = '1.0.1';
-const APP = '1.0.1'; /* the radio app this page carries (web/KScope-PC.app, Settings: Download the radio app); app/build.sh's APP_VER */
+const PAGE = '1.0.2';
+const APP_NEWS =
+  "the radio's battery on the page and live on the radio's screen"; /* what an older radio app misses, for the note at Connect: write it anew with each radio app */
+const APP = '1.0.2'; /* the radio app this page carries (web/KScope-PC.app, Settings: Download the radio app); app/build.sh's APP_VER */
 /* a range's points. The 8.33k step (833) is 25/3 kHz exact, as the radio app 1.0.1 sweeps it (the frequency at place k is
    first + floor((2500k + 1) / 3) in 10 Hz, the airband's channels to the 10 Hz, not 8.330 kHz each, which drifts) */
 const ST833 = 833;

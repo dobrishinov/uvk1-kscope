@@ -1,6 +1,6 @@
 # KScope handoff: the parts
 
-KScope 1.0.0 (page 1.0.0, radio app KScope-PC 1.0.0; made as 0.8.0 / 0.2.1): the first public version. 12 December 2026.
+KScope 1.0.2 (page 1.0.2, radio app KScope-PC 1.0.2). 23 December 2026.
 
 **Start with [HANDOFF.md](../HANDOFF.md) in the repository's root**: the state, the owner, how to build and test, the rules. This is
 the index of the parts behind it, each readable alone, in `docs/handoff/`.

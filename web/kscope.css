@@ -398,34 +398,47 @@ input[type='range'] {
   position: relative;
   z-index: 20;
 }
+/* The name and its version in the top bar (1.0.2: the version small, up at the name's end) */
 .logo {
   display: flex;
   align-items: center;
-  height: 34px;
-  line-height: 1;
-  font-weight: 600;
+  height: 34px; /* as the pill and the buttons beside it */
+  line-height: 20px;
   font-size: 20px;
+  font-weight: 600;
+  white-space: nowrap;
   margin-right: 4px;
 }
 .logo b {
   color: var(--amber);
 }
 .logo .lg {
-  width: 30px;
+  width: 26px;
   height: 24px;
-  margin-right: 8px;
+  margin-right: 9px;
   flex: none;
   fill: none;
   stroke: var(--amber);
   stroke-width: 2.4;
-  stroke-linejoin: round;
   stroke-linecap: round;
-} /* the page icon's line before the name */
-@media (max-width: 480px) {
+  stroke-linejoin: round;
+}
+.logo .ver {
+  align-self: flex-start;
+  margin-top: -2px;
+  margin-left: -7px; /* over the name's low last letter */
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 14px;
+  letter-spacing: 0.2px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 900px) {
   .logo .lg {
     display: none;
   }
-} /* a phone: the room is the connection chip's */
+} /* a phone, a tablet: the name and the version alone, the room is the connection's */
 .mrow.mtrace .qt {
   white-space: nowrap;
 }
@@ -1383,7 +1396,7 @@ button.mrow {
   align-items: center;
   gap: 8px;
   text-align: center;
-  max-width: 480px;
+  max-width: 500px; /* the three radios on one row */
   padding: 22px 26px;
   border-radius: var(--r-card);
   background: rgba(16, 24, 27, 0.88);
@@ -1393,6 +1406,33 @@ button.mrow {
 .pe-t {
   font-size: 20px;
   font-weight: 600;
+}
+/* the radios it is for, and their firmware */
+.pe-r {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+}
+.pe-r span {
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: var(--card2);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 18px;
+  white-space: nowrap;
+}
+.pe-r b {
+  font-weight: 600;
+  color: var(--text);
+}
+.pe-r small {
+  flex: 0 0 100%;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--amber);
 }
 .pe-s {
   color: var(--muted);
@@ -2677,6 +2717,46 @@ kbd {
   font-size: var(--fs-s);
   margin: 8px 0 10px;
 }
+/* pictures with their words beside them; on a phone under them */
+.kg-pics {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 12px 22px;
+  align-items: center;
+  margin: 12px 0 4px;
+  padding: 14px 22px;
+  border-radius: 12px;
+  background: #22343a;
+}
+.kg-pics svg {
+  display: block;
+  width: 220px;
+  height: auto;
+}
+.kg-body article .kg-pics p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--kg-muted);
+}
+.kg-pics b {
+  color: var(--kg-text);
+  font-weight: 600;
+}
+@media (max-width: 520px) {
+  .kg-pics {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: 6px;
+    text-align: center;
+  }
+  .kg-pics svg {
+    width: min(100%, 260px);
+  }
+  .kg-body article .kg-pics p:not(:last-child) {
+    margin-bottom: 12px;
+  }
+}
 .kg-none {
   color: var(--kg-faint) !important;
 }
@@ -3270,4 +3350,215 @@ kbd {
   #aVolG .aout-l {
     display: none;
   } /* the narrowest phone: the slider alone */
+}
+
+/* ---- the radio's battery, the last of the top bar's chips (battery.js) ---- */
+#batChip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: none;
+  height: 26px;
+  padding: 0 10px;
+  min-width: 9.9em; /* as wide at 5 % as at 100 %: nothing beside it moves. Per cent and volts at every width: without room it is on a row of its own */
+  text-box: none;
+}
+#batChip:empty {
+  display: none;
+}
+#batChip svg {
+  width: 19px;
+  height: 11px;
+  flex: none;
+}
+#batChip > span {
+  text-box: trim-both cap alphabetic;
+}
+#batChip.warn {
+  color: var(--amber);
+  background: var(--amber-bg);
+}
+#batChip.bad {
+  color: #ffb3a6;
+  background: var(--mark-bg);
+}
+/* to 900 px the bar has more than one row: the battery goes last, beside what is there, and on a new row only without room */
+@media (max-width: 900px) {
+  #batChip {
+    order: 10;
+  }
+  .chips2 {
+    width: auto;
+    flex: 0 1 auto;
+  }
+  .aout:not(.pc) {
+    flex: 0 1 auto;
+    width: auto;
+  }
+}
+/* Audio Out and the battery together on the second row: the battery does not stay on a row alone (under 361 px they do not fit beside each other) */
+@media (min-width: 361px) and (max-width: 900px) {
+  .top:has(#batChip:not(:empty)):not(:has(.aout.pc)) {
+    row-gap: 4px; /* twice: the break is a row of no height */
+  }
+  .top:has(#batChip:not(:empty)):not(:has(.aout.pc))::after {
+    content: '';
+    order: 7;
+    flex: 0 0 100%;
+    height: 0;
+  }
+}
+
+/* ---- notices: under the top bar; on a phone at the top of the screen ---- */
+#notices {
+  position: fixed;
+  top: calc(var(--bar-h, 56px) + 6px); /* under the bar, one row or two (battery.js) */
+  right: 14px;
+  z-index: 85;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(380px, calc(100vw - 20px));
+  pointer-events: none;
+}
+.notice {
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 10px 10px 12px;
+  background: #2a1512;
+  border: 1px solid var(--mark);
+  border-left-width: 3px;
+  border-radius: 10px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+.notice .nb {
+  flex: 1;
+  min-width: 0;
+}
+.notice .nb b {
+  display: block;
+  font-weight: 600;
+}
+.notice .nb div {
+  margin-top: 2px;
+}
+.notice .x {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+}
+@media (max-width: 900px) {
+  #notices {
+    right: 10px;
+    left: 10px;
+    width: auto;
+  }
+}
+@media (max-width: 620px) {
+  #notices {
+    top: calc(env(safe-area-inset-top, 0px) + 6px);
+    left: 8px;
+    right: 8px;
+    z-index: 130;
+  }
+}
+/* the connection's words stay whole there: what has no room beside them goes to the next row (a phone cuts them, as before) */
+@media (min-width: 521px) and (max-width: 900px) {
+  .top:not(.discon) #conn {
+    min-width: 180px;
+  }
+}
+@media (min-width: 600px) and (max-width: 900px) {
+  .top:not(.discon) #conn {
+    min-width: max-content;
+  }
+}
+/* a narrower computer with the sound here (REC and the volume are in the bar): the kB/s and the battery on a second row, whatever they say -
+   not only when they do not fit, or the bar would jump with a number */
+@media (min-width: 901px) and (max-width: 1300px) {
+  .top:has(.aout.pc) {
+    gap: 8px;
+  }
+}
+@media (min-width: 901px) and (max-width: 1240px) {
+  .aout.pc .aout-g:first-child::before {
+    display: none;
+  } /* the kB/s and the battery are on the second row: nothing on REC's left to part it from */
+  .top:has(.aout.pc) {
+    height: auto;
+    min-height: 56px;
+    flex-wrap: wrap;
+    row-gap: 8px;
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+  .top:has(.aout.pc)::after {
+    content: '';
+    order: 9;
+    flex: 0 0 100%;
+    height: 0;
+    margin-top: -8px;
+  }
+  .top:has(.aout.pc) .chips2,
+  .top:has(.aout.pc) #batChip {
+    order: 10;
+  }
+}
+@media (min-width: 901px) and (max-width: 1060px) {
+  .top:has(.aout.pc) .aout {
+    order: 10;
+    margin-left: auto;
+  } /* narrower still: Audio Out with them on that row */
+}
+/* the radio has an older KScope-PC than the one this page carries */
+#connText .upd {
+  color: var(--amber);
+}
+/* the mode it listens in, before the level in the now card */
+.nb-text #ll .md {
+  display: inline-block;
+  margin: -3px 7px -3px 0;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 11.5px;
+  color: var(--amber);
+  background: var(--amber-bg);
+}
+/* "not connected" has no capitals, so trimmed to the capitals' height it looked low in its bubble (#10) */
+.top.discon #connText {
+  position: relative;
+  top: -1px;
+}
+/* a small screen: Step across the whole card, how many points it makes at the right of its name (#11) */
+@media (max-width: 620px) {
+  .row:has(> .stepbox) {
+    display: block;
+    position: relative;
+  }
+  .row:has(> .stepbox) > label {
+    display: block;
+    width: auto;
+    height: auto;
+    margin: 0 0 7px;
+    padding: 0;
+    line-height: 18px;
+  }
+  .stepbox .stepinfo {
+    position: absolute;
+    top: 0;
+    right: 0;
+    margin: 0;
+    padding: 0;
+    line-height: 18px;
+  }
 }

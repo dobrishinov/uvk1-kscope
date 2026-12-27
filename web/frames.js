@@ -3,7 +3,9 @@
 // this order: core, link, frames, scan, draw, mouse, controls, audio, panes, store, start.
 // ---- frames from the radio ----
 function onFrame(f) {
-  if (f.kind === 'state' && f.version && !S.info) {
+  if (f.kind === 'state' && f.version && (!S.info || (!S.demo && S.info.version !== f.version))) {
+    /* the radio's app is here, or another one was started so soon after it that no HELLO was missed */
+    if (S.info) onBattery(null);
     S.info = { version: f.version, lo: 1800000, hi: 130000000 };
     $('region').textContent = 'The radio tunes 18 - 630 MHz and 840 - 1300 MHz, and switches between its VHF and UHF inputs by itself.';
     appUp();
@@ -53,6 +55,7 @@ function onFrame(f) {
     renderChannels();
   } else if (f.kind === 'points') onPoints(f);
   else if (f.kind === 'state') onState(f);
+  else if (f.kind === 'battery') onBattery(f);
 }
 const inPath = (f) => !S.info || (f >= S.info.lo && f <= S.info.hi && !(f >= 63000000 && f < 84000000));
 function onPoints(f) {
@@ -379,15 +382,27 @@ function renderNow() {
   $('lsAnim').classList.toggle('hidden', L || F);
   $('lsAnim').classList.toggle('on', !L && !F && scanning && !st.paused);
   const ov = lvl === null || nz === null ? null : Math.max(0, Math.round(lvl - nz));
-  $('ll').innerHTML = (
-    ov === null ? esc(text) : esc(text).replace(' dBm', ` dBm · <b title="Over the noise the radio reads here (${nz} dBm)">+${ov} dB</b>`)
-  ).replace(AV_NOTE, `<span class="avnote">${AV_NOTE}</span>`);
+  $('ll').title = L ? text : ''; /* the tag takes room: the whole line in its hint */
+  $('ll').innerHTML =
+    (L ? modeTag(st) : '') +
+    (ov === null ? esc(text) : esc(text).replace(' dBm', ` dBm · <b title="Over the noise the radio reads here (${nz} dBm)">+${ov} dB</b>`)).replace(
+      AV_NOTE,
+      `<span class="avnote">${AV_NOTE}</span>`
+    );
   $('tone').textContent = tone;
   noiseScale(L || F ? nz : null);
   $('scanBtns').classList.toggle('hidden', F);
   $('fmBtns').classList.toggle('hidden', !F);
   $('resume').disabled = !L || S.manual;
   $('skip').disabled = !L || S.manual; /* only when it stopped on a signal */
+}
+function modeTag(st) {
+  // the mode the radio listens in: chosen by hand, or what Auto took. Auto is AM in the airband (108 - 137 MHz), FM elsewhere; a radio app
+  // before 1.0.1 took FM for a stop of its own there too
+  const m = Number(segVal('rxm').v);
+  if (m) return `<span class="md" title="Receiver, Mode: chosen by hand">${['', 'FM', 'AM', 'USB'][m]}</span>`;
+  const am = st.freq >= 10800000 && st.freq <= 13700000 && (st.stay || S.manual || !!S.demo || verAtLeast(S.info && S.info.version, '1.0.1'));
+  return `<span class="md" title="Mode Auto: AM in the airband (108 - 137 MHz), FM elsewhere">${am ? 'AM' : 'FM'} · Auto</span>`;
 }
 function showFm() {
   // the FM chip, playing beside the sweep

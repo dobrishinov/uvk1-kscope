@@ -50,6 +50,11 @@
       this.hold = 3;
       this.t0 = performance.now();
       this.timer = setInterval(() => this.tick(), 50);
+      this.volts = 7.95; /* the made-up battery: 73 % of the UV-K1's 1400 mAh one */
+      this.batTimer = setInterval(() => {
+        const v = Math.round(this.volts * 100);
+        this.send(P.R.BATTERY, [3, v & 255, v >> 8, 73]);
+      }, 1000);
       this.paused = 0;
       this.listen = null;
       this.loff = 0;
@@ -60,6 +65,7 @@
     }
     close() {
       clearInterval(this.timer);
+      clearInterval(this.batTimer);
     }
     write(bytes) {
       const b = Uint8Array.from(bytes);

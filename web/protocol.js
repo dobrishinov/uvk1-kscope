@@ -26,7 +26,7 @@
     FMCH: 22,
     AUDIO: 23
   };
-  const R = { INFO: 0x81, POINTS: 0x82, CHANNEL: 0x83, STATE: 0x84, HIT: 0x85, END: 0x86, LISTNAME: 0x87, SKIPPED: 0x88, FMCH: 0x89 };
+  const R = { INFO: 0x81, POINTS: 0x82, CHANNEL: 0x83, STATE: 0x84, HIT: 0x85, END: 0x86, LISTNAME: 0x87, SKIPPED: 0x88, FMCH: 0x89, BATTERY: 0x8a };
   const u32 = (v) => [v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255];
   const u16 = (v) => [v & 255, (v >>> 8) & 255];
   const rd32 = (p, i) => (p[i] | (p[i + 1] << 8) | (p[i + 2] << 16) | (p[i + 3] << 24)) >>> 0;
@@ -222,6 +222,7 @@
           .replace(/\0.*$/, '')
           .trim()
       };
+    if (t === R.BATTERY && p.length >= 3) return { kind: 'battery', type: p[0], volts: (p[1] | (p[2] << 8)) / 100, percent: p.length > 3 ? p[3] : null }; // app 1.0.2, once a second
     return { kind: 'unknown', t };
   }
   root.KScopeProtocol = { C, R, frame, Parser, cmd, decode, rd32 };
