@@ -204,3 +204,21 @@ async def touch_a_tap_listens(b):
         f'{ch} {t1} {t2} {af}',
     )
     await tc.close()
+
+
+@block('phone', 'battery')
+async def one_row_with_no_radio_at_every_phone(b):
+    # with no radio the bar is one row on every phone from 360 px, with room to spare: another computer's browser draws the words wider
+    out = []
+    for w in (360, 375, 384, 385, 388, 390, 393, 412, 430, 431, 480):
+        m = await (await b.new_context(viewport=dict(width=w, height=800))).new_page()
+        await m.goto(URL)
+        await settled(m)
+        r = await m.evaluate("""(() => {
+              const t = document.querySelector('.top'), cs = getComputedStyle(t), k = [...t.children].filter((e) => e.offsetWidth);
+              const need = k.reduce((s, e) => s + e.getBoundingClientRect().width + (e.classList.contains('menuwrap') ? 0 : parseFloat(getComputedStyle(e).marginRight)), 0) + parseFloat(cs.columnGap) * (k.length - 1);
+              return [t.offsetHeight, Math.round((t.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - need) * 10) / 10];
+            })()""")
+        out.append((w, *r))
+        await m.close()
+    check('a phone with no radio: the top bar on one row from 360 px on, with room to spare', all(h == 50 and room >= 2 for _, h, room in out), f'{out}')

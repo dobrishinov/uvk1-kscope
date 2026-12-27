@@ -225,6 +225,19 @@ async def a_radio_comes_with_an_older_app(b):
     await m.wait_for_timeout(200)
     await m.evaluate('__p.come()')
     await m.wait_for_timeout(200)
+    await see('__p.state(101)')
+    ln = await m.evaluate("(() => { const a = document.querySelector('#connText a.upd'); return a && [a.textContent, a.href, a.target, a.rel, a.title.length > 20]; })()")
+    await m.hover('#connText a.upd')
+    under = await m.evaluate("getComputedStyle(document.querySelector('#connText a.upd')).textDecorationLine")
+    check(
+        '"1.0.2 available" is a link to the latest release, in a new tab, underlined under the pointer',
+        ln == [f'{app} available', 'https://github.com/dobrishinov/uvk1-kscope/releases/latest', '_blank', 'noopener', True] and under == 'underline',
+        f'{ln} {under}',
+    )
+    await m.evaluate('__p.gone()')
+    await m.wait_for_timeout(200)
+    await m.evaluate('__p.come()')
+    await m.wait_for_timeout(200)
     r += [await see('__p.state(101)'), await see(f"__p.state({app.replace('.', '')}); __p.bat()"), await see('__p.state(100)')]
     old = lambda v: f'Radio App {v} · {app} available'
     check(

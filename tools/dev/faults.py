@@ -218,6 +218,7 @@ F = [
     ('battery', 'protocol.js', "percent: p.length > 3 ? p[3] : null", "percent: 50", 'the per cent is not the one the radio says', 'battery_colours_notice_and_the_radio_gone'),
     ('audio', 'kscope.css', "  .aout.pc .aout-g:first-child::before {\n    display: none;", "  .aout.pc .aout-g:first-child::before {\n    opacity: 1;", 'a line before REC with the chips on the next row', 'audio_out_fits_the_top_bar'),
     ('noradio', 'draw.js', "$('peRadios').classList.toggle('hidden', on || wait);", "", 'the radios named also when one is there', 'the_radios_on_connect_your_radio'),
+    ('phone', 'kscope.css', "  .top.discon .logo {\n    margin-right: 0;", "  .top.discon .logo {\n    margin-right: 16px;", 'no room to spare in a phone\'s top bar', 'one_row_with_no_radio_at_every_phone'),
     ('battery', 'link.js', "if (S.demo === demo) parser.push(b);", "parser.push(b);", 'what the demo says after Stop demo is taken for a radio', 'battery_colours_notice_and_the_radio_gone'),
     ('battery', 'kscope.css', "    order: 7;\n    flex: 0 0 100%;", "    order: 7;\n    flex: none;", 'the battery on a row alone on a tablet', 'versions_mode_tag_and_channel_number'),
     ('battery', 'kscope.css', "  margin-left: -7px; /* over", "  margin-left: 7px; /* over", 'the version stands away from the name', 'versions_mode_tag_and_channel_number'),

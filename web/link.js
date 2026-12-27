@@ -289,7 +289,9 @@ const linked = () => !!(S.demo || (S.port && S.info && !oldApp())); /* a radio w
 function setConn(on, text) {
   $('connDot').classList.toggle('off', !on);
   $('connText').textContent = text;
-  if (on && updApp()) $('connText').innerHTML = `Radio App ${esc(S.info.version)} · <span class="upd">${APP} available</span>`;
+  if (on && updApp())
+    $('connText').innerHTML =
+      `Radio App ${esc(S.info.version)} · <a class="upd" href="https://github.com/dobrishinov/uvk1-kscope/releases/latest" target="_blank" rel="noopener" title="Open the latest release on GitHub: what is new, and KScope-PC.app for the radio">${APP} available</a>`;
   $('pageVer').textContent = PAGE;
   $('verText').textContent =
     `KScope Page ${PAGE}` +

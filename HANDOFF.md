@@ -63,10 +63,10 @@ bash app/build.sh                                          # app/KScope-PC.app; 
 WEB=../uvk1-app-bench/web node tests/test_kscope.js        # the app in the emulator: 56 checks
 WEB=../uvk1-app-bench/web node tests/test_audio.js         # its USB audio: 43 checks
 WEB=../uvk1-app-bench/web node tests/fuzz_kscope.js        # random commands; prints the least stack
-python3 tests/e2e_page.py                                  # the page with its made-up radio: 308 checks, 16 themes
+python3 tests/e2e_page.py                                  # the page with its made-up radio: 310 checks, 16 themes
 python3 tests/e2e_page.py --only audio,threshold           # some themes;  --block NAME one block;  --list all of them
 python3 tests/e2e_radio.py --bench ../uvk1-app-bench/web   # the page and the real app together: 56 checks
-python3 tools/dev/faults.py                                # 62 faults put in the page: each must be caught
+python3 tools/dev/faults.py                                # 63 faults put in the page: each must be caught
 python3 tools/narrow.py web out/                           # the controls at 370 px with a wide font
 (cd tools/dev && npm install && node names.js && npm run format-check)   # 259 names, none twice; Prettier
 black --check tests                                        # the tests' formatting (160 columns)

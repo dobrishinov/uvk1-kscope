@@ -161,7 +161,7 @@ The mouse is in section 5.7.
 
 - **The top bar:** the page's version beside its name, the connection, Connect / Disconnect, the demo radio; at the right **the radio's battery** (below), Audio Out (with Computer also the data rate, REC and the volume), the guide (the book; on a phone under 385 px it is only in the settings) and the settings (⚙).
 - **The radio's battery**, `73 % · 7.95 V`, once a second (radio app 1.0.2; with an older one it is not there). Amber from 20 %, red from 5 % with a notice that stays till you close it: **while an app runs, the firmware gives no warning of its own**, and a computer's USB port may charge less than the radio uses. The per cent is the radio's own, as on its screen, by the battery type in its menu (`BatTyp`): if the volts are right and the per cent is not, look there.
-- `Radio App 1.0.1 · 1.0.2 available`: the radio's app works, and the page carries a newer one (⚙, Download the radio app).
+- `Radio App 1.0.1 · 1.0.2 available`: the radio's app works, and the page carries a newer one (⚙, Download the radio app). A click on `1.0.2 available` opens the latest release.
 - **Left:** the Spectrum card - the spectrum over the waterfall - and Activity under it.
 - **Right:** the top card (what the radio does now), then Scan, Receiver and Threshold.
 - On a narrow screen everything is one column. Drag a line between two panes to size them; click a card's title to fold it.

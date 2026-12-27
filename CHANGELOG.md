@@ -17,7 +17,8 @@ app 0.20 is 0.2.0, 0.19 is 0.1.9, 0.18 is 0.1.8.
 - **A new frame in the protocol, BATTERY (0x8A):** the battery type, the volts and the per cent, once a second, for programs of others too
   (`docs/PROTOCOL.md`). STATE is as it was.
 - **An older radio app says so** (#5): "Radio App 1.0.1 · 1.0.2 available" in the top bar and one note with what is new and where to
-  get it, each time the radio comes or another app is started on it, with no reload. Nothing is blocked.
+  get it, each time the radio comes or another app is started on it, with no reload. Nothing is blocked. "1.0.2 available" is a link to the
+  latest release.
 - **The mode it listens in** (#6): `AM · Auto` or `FM · Auto` in the top card is what Mode Auto took; `AM`, `FM`, `USB` alone is chosen by
   hand.
 - **The page's version beside its name** (#7), small, up at the name's end, on a phone too (and in the settings' foot, as before). The icon before
@@ -46,7 +47,7 @@ app 0.20 is 0.2.0, 0.19 is 0.1.9, 0.18 is 0.1.8.
   4096 bytes of code (72 free), assets 3726 of 3840, least stack 1068 bytes. Its byte in STATE is 102. The fields of `st_t` were put in order
   of size: that made the room.
 - Tests: the battery in the bench (with and without the sound, at the three rates, each reading between two samples, a reading of 0, a
-  sampler that stands); the FM chip's start (muted, let through, first sent); the top line of its screen; a page theme `battery`; sixteen new planted faults.
+  sampler that stands); the FM chip's start (muted, let through, first sent); the top line of its screen; a page theme `battery`; seventeen new planted faults.
 
 ## KScope 1.0.1 (page 1.0.1, radio app KScope-PC 1.0.1): 8.33 kHz for the airband, AM on the radio's own stops
 

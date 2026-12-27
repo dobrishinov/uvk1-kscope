@@ -3410,6 +3410,17 @@ kbd {
   }
 }
 
+/* a phone: the name with its version, Connect, Demo, the book and the settings on one row, with room to spare (a browser may draw the
+   words a pixel or two wider: at 390 px 1.6 px were left, and GitHub's had two rows) */
+@media (max-width: 430px) {
+  .top {
+    column-gap: 6px;
+  }
+  .top.discon .logo {
+    margin-right: 0;
+  }
+}
+
 /* ---- notices: under the top bar; on a phone at the top of the screen ---- */
 #notices {
   position: fixed;
@@ -3522,6 +3533,12 @@ kbd {
 /* the radio has an older KScope-PC than the one this page carries */
 #connText .upd {
   color: var(--amber);
+  text-decoration: none;
+}
+#connText .upd:hover,
+#connText .upd:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 /* the mode it listens in, before the level in the now card */
 .nb-text #ll .md {
