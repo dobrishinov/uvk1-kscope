@@ -3410,8 +3410,8 @@ kbd {
   }
 }
 
-/* a phone: the name with its version, Connect, Demo, the book and the settings on one row, with room to spare (a browser may draw the
-   words a pixel or two wider: at 390 px 1.6 px were left, and GitHub's had two rows) */
+/* a phone: the name with its version, Connect, Demo, the book and the settings on one row, with room to spare: a browser that draws
+   letters on whole pixels makes those words 10 px longer */
 @media (max-width: 430px) {
   .top {
     column-gap: 6px;
@@ -3419,6 +3419,12 @@ kbd {
   .top.discon .logo {
     margin-right: 0;
   }
+}
+@media (min-width: 385px) and (max-width: 400px) {
+  .top.discon .btn {
+    padding-left: 9px;
+    padding-right: 9px;
+  } /* the narrowest phones with the book in the bar */
 }
 
 /* ---- notices: under the top bar; on a phone at the top of the screen ---- */

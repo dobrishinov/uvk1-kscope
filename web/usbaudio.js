@@ -178,7 +178,11 @@
       clearTimeout(this.cleanT);
       if (!this.hp) return;
       if (!this.on || this.fill < 0.03) this.filter(on);
-      else this.cleanT = setTimeout(() => this.filter(this.cleanWant), this.fill * 1000 + 40); /* what waits is still the sound before */
+      else
+        this.cleanT = setTimeout(
+          () => this.filter(this.cleanWant),
+          this.fill * 1000 + 250
+        ); /* what waits is still the sound before, and some of it is still on its way: the splice says when, this is only for a mark that never comes */
     }
     spliced() {
       if (this.cleanWant !== this.clean) {

@@ -18,6 +18,7 @@ from waits import BASE, TRACK, settled, warmed  # noqa: E402
 ap = argparse.ArgumentParser()
 ap.add_argument('--bench', required=True)
 ap.add_argument('--chrome')
+ap.add_argument('--whole-pixels', action='store_true', help='letters on whole pixels, as the browser of the GitHub workflow draws them (words up to 5 % wider)')
 ap.add_argument('--shots', default='.')
 A = ap.parse_args()
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -179,7 +180,7 @@ async def start_range(pg, a, b, *_):
 
 async def main():
     async with async_playwright() as p:
-        b = await p.chromium.launch(**({'executable_path': A.chrome} if A.chrome else {}), args=['--no-sandbox'])
+        b = await p.chromium.launch(**({'executable_path': A.chrome} if A.chrome else {}), args=['--no-sandbox', *(['--font-render-hinting=full'] if A.whole_pixels else [])])
         pg = await (await b.new_context(viewport=dict(width=1440, height=1010), device_scale_factor=1.5)).new_page()
         errs = []
         pg.on('pageerror', lambda e: errs.append(str(e)))

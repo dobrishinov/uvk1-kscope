@@ -31,6 +31,7 @@ THEMES = {
 }
 
 ap = argparse.ArgumentParser(description='The page with its demo radio in a real browser (Playwright + Chromium).')
+ap.add_argument('--whole-pixels', action='store_true', help='letters on whole pixels, as the browser of the GitHub workflow draws them (words up to 5 % wider)')
 ap.add_argument('--chrome', help='the browser to use (Playwright\'s own Chromium by default)')
 ap.add_argument('--shots', default=tempfile.gettempdir(), help='where the two pictures of the demo go (page-range.png, page-channels.png)')
 ap.add_argument('--only', help='themes to run, with commas between them (all by default): ' + ', '.join(THEMES))

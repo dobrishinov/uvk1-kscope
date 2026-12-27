@@ -12,6 +12,7 @@ WEB=../uvk1-app-bench/web node tests/test_audio.js       # the app's USB audio i
 WEB=../uvk1-app-bench/web node tests/fuzz_kscope.js      # random commands, garbage, cable, keys
 python3 tests/e2e_radio.py --bench ../uvk1-app-bench/web # the page and the real app in one browser: 56 checks
 python3 tests/e2e_page.py                                # the page with its demo radio: 310 checks
+python3 tests/e2e_page.py --whole-pixels                 # the same with the words as wide as GitHub's browser draws them: both before a push
 python3 tests/e2e_page.py --only waterfall,trace         # the blocks of those themes
 python3 tests/e2e_page.py --block picture_card_pale      # one block
 python3 tests/e2e_page.py --list                         # the 16 themes and the blocks of each

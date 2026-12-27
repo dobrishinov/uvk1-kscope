@@ -29,6 +29,7 @@ app 0.20 is 0.2.0, 0.19 is 0.1.9, 0.18 is 0.1.8.
   the channels on that frequency.
 - **From Main to the FM receiver without the hiss** (Audio Out: Computer; heard on the owner's radio, and gone there with this app). The FM chip was heard from the moment it
   was turned on, while it still tuned. It is muted for its first 200 ms now, as it already was (60 ms) from one station to another.
+- **FM to Main: the voice filter waits for the change.** It could come some 10 ms early, on the last of the FM station.
 - **More room for the sound on the computer.** The page opened the port with the browser's own buffer, 255 bytes, 4 ms of the sound at
   38.4k, and the radio holds only 11 ms: a page busy for longer could make the radio wait and lose samples. It now asks for 64 KB, about a
   second. Not yet measured with a radio: the count of lost samples in the top bar tells.
@@ -47,7 +48,8 @@ app 0.20 is 0.2.0, 0.19 is 0.1.9, 0.18 is 0.1.8.
   4096 bytes of code (72 free), assets 3726 of 3840, least stack 1068 bytes. Its byte in STATE is 102. The fields of `st_t` were put in order
   of size: that made the room.
 - Tests: the battery in the bench (with and without the sound, at the three rates, each reading between two samples, a reading of 0, a
-  sampler that stands); the FM chip's start (muted, let through, first sent); the top line of its screen; a page theme `battery`; seventeen new planted faults.
+  sampler that stands); the FM chip's start (muted, let through, first sent); the top line of its screen; a page theme `battery`; seventeen new planted faults; `--whole-pixels`
+  draws the words as wide as GitHub's browser does (a phone's top bar had two rows there, at 385 - 390 px).
 
 ## KScope 1.0.1 (page 1.0.1, radio app KScope-PC 1.0.1): 8.33 kHz for the airband, AM on the radio's own stops
 

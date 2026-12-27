@@ -4,6 +4,7 @@
     python3 tests/e2e_page.py                          every check
     python3 tests/e2e_page.py --only waterfall,trace   the blocks of those themes
     python3 tests/e2e_page.py --block picture_card_pale   one block
+    python3 tests/e2e_page.py --whole-pixels       with the words as wide as on GitHub: run it so before a push
     python3 tests/e2e_page.py --list                   the themes, and the blocks of each
 
 The checks are in tests/page/test_<theme>.py; what they share is in tests/page/common.py.
@@ -33,7 +34,7 @@ if A.list:
 
 async def main():
     async with async_playwright() as p:
-        b = Browser(await p.chromium.launch(**({'executable_path': A.chrome} if A.chrome else {}), args=['--no-sandbox']))
+        b = Browser(await p.chromium.launch(**({'executable_path': A.chrome} if A.chrome else {}), args=['--no-sandbox', *(['--font-render-hinting=full'] if A.whole_pixels else [])]))
         for themes, fn in BLOCKS:
             if (ONLY and not ONLY & set(themes)) or (A.block and A.block != fn.__name__):
                 continue

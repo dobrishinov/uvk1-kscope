@@ -221,4 +221,4 @@ async def one_row_with_no_radio_at_every_phone(b):
             })()""")
         out.append((w, *r))
         await m.close()
-    check('a phone with no radio: the top bar on one row from 360 px on, with room to spare', all(h == 50 and room >= 2 for _, h, room in out), f'{out}')
+    check('a phone with no radio: the top bar on one row from 360 px on, with room to spare', all(h == 50 and room >= 5 for _, h, room in out), f'{out}')
